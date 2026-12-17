@@ -37,7 +37,9 @@ STAR-KG/
 │   ├── run_experiments.py      # 主实验 / 消融 / 无答案压力测试
 │   ├── run_robustness.py       # 先验噪声鲁棒性实验
 │   ├── summarize_calibration.py# 校准指标汇总
-│   └── make_figures.py         # 论文图表生成
+│   ├── make_figures.py         # 论文图表生成
+│   ├── make_demo_video.py      # 由运行截图合成演示视频画面
+│   └── add_narration.py        # 生成中文旁白并混音（edge-tts）
 ├── results/                    # 指标 JSON、校准器、论文图表
 ├── docs/                       # 课程论文（docx / pdf）与架构图
 ├── requirements.txt
@@ -127,7 +129,7 @@ python scripts/build_llm_priors.py \
 
 * 前端：`static/index.html`，支持方法切换、跳数自动推断、答案置信度环、证据路径、推理子图、GA 适应度曲线、MCTS 访问统计与对比检索证据展示。
 * 后端：`star_kg/server.py`（FastAPI），提供 `/api/query`、`/api/meta`、`/api/examples`、`/api/benchmark`。
-* 演示视频：见仓库 `docs/demo.mp4`（43 秒，1280×720，由系统真实运行截图合成，展示一次 3 跳查询的完整推理、校准与基准结果）。
+* 演示视频：见仓库 `docs/demo.mp4`（43 秒，1280×720，含中文旁白，由系统真实运行截图合成，展示一次 3 跳查询的完整推理、校准与基准结果）。
 
 ## 5. 课程论文
 
