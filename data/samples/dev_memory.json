@@ -3087,31 +3087,16 @@
   "hop": 2,
   "template": "which movies share the screenwriter with [e]",
   "seq": [
-   "directed_by",
-   "directed_by^-1"
+   "written_by",
+   "written_by^-1"
   ],
   "all_seqs": [
-   [
-    "directed_by",
-    "directed_by^-1"
-   ],
-   [
-    "directed_by",
-    "written_by^-1"
-   ],
-   [
-    "written_by",
-    "directed_by^-1"
-   ],
    [
     "written_by",
     "written_by^-1"
    ]
   ],
   "seq_counts": [
-   6,
-   6,
-   6,
    6
   ],
   "qtype": "movie",
@@ -7338,19 +7323,19 @@
   "hop": 3,
   "template": "the films that share screenwriters with [e] were released in which years",
   "seq": [
-   "release_year",
-   "release_year^-1",
+   "written_by",
+   "written_by^-1",
    "release_year"
   ],
   "all_seqs": [
    [
-    "release_year",
-    "release_year^-1",
+    "written_by",
+    "written_by^-1",
     "release_year"
    ]
   ],
   "seq_counts": [
-   5
+   6
   ],
   "qtype": "year",
   "example": "the films that share screenwriters with [World's Greatest Dad] were released in which years",
@@ -7500,17 +7485,17 @@
   "seq": [
    "directed_by",
    "directed_by^-1",
-   "directed_by"
+   "written_by"
   ],
   "all_seqs": [
    [
     "directed_by",
     "directed_by^-1",
-    "directed_by"
+    "written_by"
    ]
   ],
   "seq_counts": [
-   5
+   6
   ],
   "qtype": "person",
   "example": "who is listed as screenwriter of the movies directed by the [West Side Story] director",
@@ -7710,17 +7695,17 @@
   "seq": [
    "directed_by",
    "directed_by^-1",
-   "directed_by"
+   "written_by"
   ],
   "all_seqs": [
    [
     "directed_by",
     "directed_by^-1",
-    "directed_by"
+    "written_by"
    ]
   ],
   "seq_counts": [
-   4
+   6
   ],
   "qtype": "person",
   "example": "who is listed as screenwriter of the films directed by the [T-Men] director",
@@ -7824,19 +7809,19 @@
   "hop": 3,
   "template": "what genres do the movies that share screenwriters with [e] fall under",
   "seq": [
-   "has_genre",
-   "has_genre^-1",
+   "written_by",
+   "written_by^-1",
    "has_genre"
   ],
   "all_seqs": [
    [
-    "has_genre",
-    "has_genre^-1",
+    "written_by",
+    "written_by^-1",
     "has_genre"
    ]
   ],
   "seq_counts": [
-   4
+   6
   ],
   "qtype": "genre",
   "example": "what genres do the movies that share screenwriters with [Whores' Glory] fall under",
@@ -8620,19 +8605,19 @@
   "hop": 3,
   "template": "what were the release years of the movies that share screenwriters with the movie [e]",
   "seq": [
-   "release_year",
-   "release_year^-1",
+   "written_by",
+   "written_by^-1",
    "release_year"
   ],
   "all_seqs": [
    [
-    "release_year",
-    "release_year^-1",
+    "written_by",
+    "written_by^-1",
     "release_year"
    ]
   ],
   "seq_counts": [
-   4
+   6
   ],
   "qtype": "year",
   "example": "what were the release years of the movies that share screenwriters with the movie [Gang Related]",
@@ -8739,15 +8724,9 @@
     "starred_actors",
     "starred_actors^-1",
     "written_by"
-   ],
-   [
-    "starred_actors",
-    "starred_actors^-1",
-    "directed_by"
    ]
   ],
   "seq_counts": [
-   6,
    6
   ],
   "qtype": "person",
@@ -8788,17 +8767,17 @@
   "seq": [
    "starred_actors",
    "starred_actors^-1",
-   "starred_actors"
+   "written_by"
   ],
   "all_seqs": [
    [
     "starred_actors",
     "starred_actors^-1",
-    "starred_actors"
+    "written_by"
    ]
   ],
   "seq_counts": [
-   4
+   6
   ],
   "qtype": "person",
   "example": "who is listed as screenwriter of the films starred by [Civic Duty] actors",
@@ -8876,17 +8855,17 @@
   "seq": [
    "directed_by",
    "directed_by^-1",
-   "directed_by"
+   "written_by"
   ],
   "all_seqs": [
    [
     "directed_by",
     "directed_by^-1",
-    "directed_by"
+    "written_by"
    ]
   ],
   "seq_counts": [
-   5
+   6
   ],
   "qtype": "person",
   "example": "who are the screenwriters that the directors of their movies also directed [Married to It]",
@@ -9072,19 +9051,19 @@
   "hop": 3,
   "template": "what languages are the movies that share screenwriters with [e] in",
   "seq": [
-   "in_language",
-   "in_language^-1",
+   "written_by",
+   "written_by^-1",
    "in_language"
   ],
   "all_seqs": [
    [
-    "in_language",
-    "in_language^-1",
+    "written_by",
+    "written_by^-1",
     "in_language"
    ]
   ],
   "seq_counts": [
-   3
+   6
   ],
   "qtype": "language",
   "example": "what languages are the movies that share screenwriters with [Scream 3] in",
@@ -9672,19 +9651,19 @@
   "hop": 3,
   "template": "the movies that share screenwriters with the movie [e] were in which languages",
   "seq": [
-   "in_language",
-   "in_language^-1",
+   "written_by",
+   "written_by^-1",
    "in_language"
   ],
   "all_seqs": [
    [
-    "in_language",
-    "in_language^-1",
+    "written_by",
+    "written_by^-1",
     "in_language"
    ]
   ],
   "seq_counts": [
-   4
+   6
   ],
   "qtype": "language",
   "example": "the movies that share screenwriters with the movie [The Great Ecstasy of Woodcarver Steiner] were in which languages",
@@ -9828,17 +9807,17 @@
   "seq": [
    "starred_actors",
    "starred_actors^-1",
-   "starred_actors"
+   "written_by"
   ],
   "all_seqs": [
    [
     "starred_actors",
     "starred_actors^-1",
-    "starred_actors"
+    "written_by"
    ]
   ],
   "seq_counts": [
-   4
+   6
   ],
   "qtype": "person",
   "example": "who is listed as screenwriter of the movies starred by [Jade] actors",
@@ -9992,7 +9971,7 @@
    ]
   ],
   "seq_counts": [
-   5
+   4
   ],
   "qtype": "person",
   "example": "who wrote films that share actors with the film [The Evil of Frankenstein]",

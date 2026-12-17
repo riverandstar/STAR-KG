@@ -63,7 +63,7 @@ _LEX_PHRASES: List[Tuple[re.Pattern, str, float]] = [
     (re.compile(r"released in \[e\]"), "release_year", 1.2),
     # 常见名词线索
     (re.compile(r"\b(directed|direct|directs|director|directors|co-directors?|helmed)\b"), "directed_by", 1.0),
-    (re.compile(r"\b(wrote|written|writer|writers|write|writes|screenplay|script)\b"), "written_by", 1.0),
+    (re.compile(r"\b(wrote|written|writer|writers|write|writes|screenplay|screenwriter|screenwriters|script)\b"), "written_by", 1.0),
     (re.compile(r"\b(star|stars|starred|starring|actor|actors|act|acts|acted|acting|appear|appears|appeared|cast|co-stars?)\b"), "starred_actors", 1.0),
     (re.compile(r"\b(year|years|released|release|releases|come out|came out)\b"), "release_year", 1.0),
     (re.compile(r"\b(genre|genres|types?|kinds?)\b"), "has_genre", 1.0),

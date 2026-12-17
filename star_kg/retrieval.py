@@ -124,12 +124,15 @@ class TemplateRetriever:
                 contrast[r] = 0.0
             else:
                 contrast[r] = float((pos - self.lam * neg) / (pos + neg + 1e-9))
-        # 序列级支持度
+        # 序列级支持度：近邻加权投票；同时把最相似模板自身记录的首选序列作为“模板锚点”加权，
+        # 避免多个近邻的序列投票把最匹配模板的语义模式稀释掉。
         seq_score: Dict[Tuple[str, ...], float] = {}
         for i, n in enumerate(neigh):
             for s in n.get("all_seqs", [n["seq"]]):
                 t = tuple(s)
                 seq_score[t] = seq_score.get(t, 0.0) + float(w[i])
+        anchor = tuple(neigh[0]["seq"])
+        seq_score[anchor] = max(seq_score.get(anchor, 0.0), 0.85 * float(neigh[0]["sim"]))
         seq_support = sorted(
             [{"seq": list(s), "score": round(v, 4)} for s, v in seq_score.items()],
             key=lambda x: -x["score"],

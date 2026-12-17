@@ -120,7 +120,7 @@ class StarKG:
         self.retriever: Optional[TemplateRetriever] = TemplateRetriever(memory_path) if use_retrieval and os.path.exists(memory_path) else None
         self.calibrators: Dict[str, LogisticCalibrator] = {}
         self.calibrator_dir = calibrator_dir
-        self.abstain_threshold = 0.5
+        self.abstain_threshold = 0.35
         if calibrator_dir and os.path.isdir(calibrator_dir):
             for name in METHODS:
                 p = os.path.join(calibrator_dir, f"{name}.json")
@@ -289,6 +289,10 @@ class StarKG:
                     ]
                     result["terminals"] = [{"seq": seq, "entities": [entity, a], "score": round(path_sem_score(seq, prior, qtype, a, kg), 6)} for a in res_ans]
 
+        # ---------------- 检索序列级候选与加权 ----------------
+        if retrieval_ev is not None and method in ("star", "star_nocal", "star_no_ga", "star_no_llm"):
+            self.apply_retrieval_candidates(result, entity, qtype, prior, retrieval_ev)
+
         # ---------------- 首选序列完整实例化 ----------------
         if result["answers"] and method not in ("beam_lex", "beam_llm", "astar_lex", "astar_llm"):
             self.complete_by_sequence(result, entity, qtype, prior)
@@ -422,6 +426,60 @@ class StarKG:
                 answers.append(rec)
                 existing[e] = rec
         answers.sort(key=lambda a: (-a["score"], -a["support"], a["answer"]))
+        result["answers"] = answers[:30]
+
+    def apply_retrieval_candidates(self, result: dict, entity: str, qtype: str, prior: Dict[str, float], retrieval_ev: Optional[dict], bonus: float = 0.5) -> None:
+        """用检索记忆中的序列级证据直接生成并加权答案（对比式检索增强的“路径级”落点）。
+
+        relation 级的先验修正只改变搜索的倾向，在 3 跳高扇出图上仍可能被大量分支稀释；
+        这里把近邻模板支持度最高的若干条完整关系序列直接在 KG 上实例化，对由其得到的答案
+        给予 0.5×检索支持度的加分，从而把“历史模板确实走通过这条路径”的经验落到候选答案上。
+        """
+        kg = self.kg
+        if not retrieval_ev:
+            return
+        sup = retrieval_ev.get("seq_support") or []
+        if not sup:
+            return
+        # 只采信检索支持度最高的“锚点”序列（通常来自最相似模板），避免多条弱支持序列互相竞争把 Top-1 带偏
+        top_seq = tuple(sup[0]["seq"])
+        seq_w = {top_seq: float(sup[0].get("score", 1.0))}
+        if not seq_w:
+            return
+        answers = result.get("answers") or []
+        existing = {a["answer"]: a for a in answers}
+        for seq, w in sorted(seq_w.items(), key=lambda kv: -kv[1])[:3]:
+            full = kg.execute_seq(entity, seq)
+            if not full:
+                continue
+            typed = [e for e in full if e != entity and kg.type_match(e, qtype) >= 0.5]
+            cands = typed if typed else [e for e in full if e != entity]
+            if not cands:
+                continue
+            pm: Dict[str, List[str]] = {}
+            for _s, ents, _sc in paths_for_seq(kg, entity, list(seq), qtype, limit=300):
+                pm.setdefault(ents[-1], list(ents))
+            for e in cands:
+                sc = path_sem_score(list(seq), prior, qtype, e, kg)
+                path = {"seq": list(seq), "entities": pm.get(e, [entity, e]), "score": round(float(sc), 6)}
+                if e in existing:
+                    rec = existing[e]
+                    paths = rec.get("paths") or []
+                    # 若现有首选路径不是该检索序列，则把检索路径前置，保证证据链与加分口径一致
+                    if not paths or paths[0].get("seq") != list(seq):
+                        rec["paths"] = [path] + paths[:4]
+                    rec["support"] = rec.get("support", 1) + 1
+                else:
+                    rec = {"answer": e, "score": sc, "support": 1, "paths": [path]}
+                    answers.append(rec)
+                    existing[e] = rec
+        for a in answers:
+            paths = a.get("paths") or []
+            if paths:
+                s0 = tuple(paths[0].get("seq", []))
+                if s0 in seq_w:
+                    a["score"] = float(a["score"]) + bonus * seq_w[s0]
+        answers.sort(key=lambda x: (-x["score"], -x.get("support", 0), x["answer"]))
         result["answers"] = answers[:30]
 
     def complete_by_sequence(self, result: dict, entity: str, qtype: str, prior: Dict[str, float], max_add: int = 60) -> None:

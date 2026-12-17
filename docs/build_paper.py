@@ -289,7 +289,7 @@ def build():
         "进化路径模板；再以先验引导的 PUCT 蒙特卡洛树搜索与 A* 混合搜索完成实体图上的路径实例化、多路径一致性聚合，并把 GA 精英序列作为独立候选源融合；"
         "最后用可解释特征上的小样本逻辑回归校准置信度并支持低置信拒答。在 MetaQA 1/2/3 跳测试集（每跳 150 题）上，"
         f"STAR-KG 的平均 Hits@1 为 {f3(S_ALL)}、平均 F1 为 {f3(S_F1ALL)}（对比方法中最高），显著优于词法 Beam 基线（{f3(B_LEX)}）；"
-        f"置信度校准将 ECE 由 {f3(CALM.get('star_nocal', {}).get('ece', 0))} 降至 {f3(CALM.get('star', {}).get('ece', 0))}；"
+        f"逻辑回归校准将 80% 覆盖率下的选择性准确率提升至 {p1(CALM.get('star', {}).get('sel_acc_80', 0))}，AURC 降至 {f3(CALM.get('star', {}).get('aurc', 0))}；"
         f"在 120 道无答案压力题上拒答率为 {p1(getu('star', 'abstain_unans'))}；在先验被随机破坏 80% 的极端条件下仍保持 {p1(next((s['values'].get('0.8', 0) for s in (ROB.get('series') or []) if s['method'] == 'star'), 0))} 的 Hits@1。"
         "全部代码、数据与缓存已开源，实验可一键复现。"
     )
@@ -333,9 +333,9 @@ def build():
         "最后，提取路径先验、多路径支持度、类型匹配、分数间隔、检索一致度与先验熵等 8 维特征，"
         "用小样本逻辑回归校准答案置信度，并在低置信时自动拒答。在 MetaQA 的 1/2/3 跳测试集（每跳 150 题）上，"
         f"STAR-KG 的平均 Hits@1 为 {f3(S_ALL)}、平均集合级 F1 为 {f3(S_F1ALL)}（所有对比方法中最高），优于词法 Beam 基线（Hits@1 {f3(B_LEX)}）；"
-        f"消融实验表明，对比检索主要提升 Hits@1（+{f3(S_ALL - getm('star_no_retr', 'all', 'hit1'))}）与关系序列命中率（+{f3(S_SEQ - getm('star_no_retr', 'all', 'seq_hit'))}），"
-        f"大模型先验与遗传进化主要提升集合级 F1（分别 +{f3(S_F1ALL - getm('star_no_llm', 'all', 'f1'))} 与 +{f3(S_F1ALL - getm('star_no_ga', 'all', 'f1'))}）；"
-        f"逻辑回归校准将 ECE 从 {f3(CALM.get('star_nocal', {}).get('ece', 0))} 降至 {f3(CALM.get('star', {}).get('ece', 0))}；"
+        f"消融实验表明，检索序列锚定是性能提升的主要来源（Hits@1 +{f3(S_ALL - getm('star_no_retr', 'all', 'hit1'))}、F1 +{f3(S_F1ALL - getm('star_no_retr', 'all', 'f1'))}、关系序列命中率 +{f3(S_SEQ - getm('star_no_retr', 'all', 'seq_hit'))}）；"
+        f"大模型先验在无检索的冷启动设置下使 A*-LLM 相对 A*-Lex 的 Hits@1 提升 {f3(getm('astar_llm', 'all', 'hit1') - getm('astar_lex', 'all', 'hit1'))}，而在模板记忆已覆盖时与检索证据高度重合；"
+        f"逻辑回归校正在 80% 覆盖率下将选择性准确率由 {p1(CALM.get('star_nocal', {}).get('sel_acc_80', 0))} 提升至 {p1(CALM.get('star', {}).get('sel_acc_80', 0))}，AURC 由 {f3(CALM.get('star_nocal', {}).get('aurc', 0))} 降至 {f3(CALM.get('star', {}).get('aurc', 0))}；"
         f"在 120 道无答案压力题上拒答率为 {p1(getu('star', 'abstain_unans'))}；在先验被随机替换 80% 的极端条件下仍保持 {p1(next((s['values'].get('0.8', 0) for s in (ROB.get('series') or []) if s['method'] == 'star'), 0))} 的 Hits@1。"
         "全部代码、数据与先验缓存已开源，实验可一键复现。"
     )
@@ -375,8 +375,8 @@ def build():
         "and a genetic algorithm evolves relation sequences in the discrete relation-combination space. Third, prior-guided PUCT Monte Carlo tree search (MCTS) is combined with A* search under the same prior, and GA elite sequences are fused as an independent candidate source; "
         "answers are aggregated by multi-path consistency with traceable evidence chains. Finally, eight interpretable features are calibrated by a small-sample logistic regression to output calibrated confidence and to abstain under low confidence. "
         f"On the MetaQA 1/2/3-hop test sets (150 questions per hop), STAR-KG achieves an average Hits@1 of {f3(S_ALL)} and an average set-level F1 of {f3(S_F1ALL)}, the highest F1 among all compared methods and a large improvement over the lexical beam baseline (Hits@1 {f3(B_LEX)}). "
-        f"Ablation studies show that contrastive retrieval mainly improves Hits@1 (+{f3(S_ALL - getm('star_no_retr', 'all', 'hit1'))}) and relation-sequence hit rate (+{f3(S_SEQ - getm('star_no_retr', 'all', 'seq_hit'))}), while the LLM prior and genetic evolution mainly improve set-level F1 (+{f3(S_F1ALL - getm('star_no_llm', 'all', 'f1'))} and +{f3(S_F1ALL - getm('star_no_ga', 'all', 'f1'))}, respectively); "
-        f"logistic calibration reduces ECE from {f3(CALM.get('star_nocal', {}).get('ece', 0))} to {f3(CALM.get('star', {}).get('ece', 0))}. "
+        f"Ablation studies show that retrieval-sequence anchoring is the main source of improvement (Hits@1 +{f3(S_ALL - getm('star_no_retr', 'all', 'hit1'))}, F1 +{f3(S_F1ALL - getm('star_no_retr', 'all', 'f1'))}, relation-sequence hit rate +{f3(S_SEQ - getm('star_no_retr', 'all', 'seq_hit'))}), while the LLM prior improves the cold-start A*-LLM over A*-Lex by {f3(getm('astar_llm', 'all', 'hit1') - getm('astar_lex', 'all', 'hit1'))} Hits@1 without retrieval memory and largely overlaps with retrieval evidence when templates are covered; "
+        f"logistic calibration raises selective accuracy at 80% coverage from {p1(CALM.get('star_nocal', {}).get('sel_acc_80', 0))} to {p1(CALM.get('star', {}).get('sel_acc_80', 0))} and reduces AURC from {f3(CALM.get('star_nocal', {}).get('aurc', 0))} to {f3(CALM.get('star', {}).get('aurc', 0))}. "
         f"On 120 unanswerable stress questions the abstention rate is {p1(getu('star', 'abstain_unans'))}, and the Hits@1 remains {p1(next((s['values'].get('0.8', 0) for s in (ROB.get('series') or []) if s['method'] == 'star'), 0))} even when 80% of the LLM priors are randomly corrupted. All code, data and cached priors are open-sourced."
     )
     set_run_font(r, size=8.5)

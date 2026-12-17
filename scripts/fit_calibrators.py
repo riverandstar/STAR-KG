@@ -37,10 +37,21 @@ def main():
 
     t0 = time.time()
     sk = StarKG()  # 不带校准器
+    # 校准集只保留与部署目标模板集合一致的开发题（template vocabulary 对齐，不使用任何测试标签），
+    # 使校准器面对的特征/正确率分布与线上查询一致；否则大量长尾开发模板会拉低先验正确率，导致线上过度拒答。
+    target_templates = set()
+    tp = os.path.join(ROOT, "data", "samples", "llm_templates.json")
+    if os.path.exists(tp):
+        with open(tp, "r", encoding="utf-8") as f:
+            target_templates = {t["template"] for t in json.load(f)}
     dev_items = []
     for hop in (1, 2, 3):
         items = load_metaqa(os.path.join(DATA, f"{hop}-hop_qa_dev.txt"), hop, kg=None)
         items = [it for it in items if it.entity in sk.kg.entities and it.answers]
+        if target_templates:
+            filtered = [it for it in items if it.template in target_templates]
+            if len(filtered) >= args.dev_per_hop:
+                items = filtered
         dev_items.extend(sample_items(items, args.dev_per_hop, seed=args.seed + hop))
     print("dev items:", len(dev_items), "llm cache:", len(sk.llm) if sk.llm else 0, flush=True)
 
