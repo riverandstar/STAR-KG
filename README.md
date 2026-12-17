@@ -1,0 +1,138 @@
+# STAR-KG：融合启发式搜索、遗传进化与大模型语义引导的知识图谱多跳推理系统
+
+> 2026 秋《人工智能》选修课期末课程论文配套系统实现  
+> 数学与信息学院（软件学院） · 黄检法 · 202425220106 · 指导教师：王美华 副教授
+
+STAR-KG 面向多跳知识图谱问答（KGQA），把 **搜索（Search）—进化（evoluTion）—检索增强（Retrieval）—校准（cAlibration）** 组织为同一套真实任务闭环：
+
+1. **大模型语义引导**：以问题模板为输入，让大模型给出可遍历关系（含反向边）的语义先验，并按模板缓存，摊销调用成本；
+2. **遗传算法进化**：在“关系序列”空间进化候选路径模板，适应度由语义先验与 KG 执行支持度共同决定；
+3. **精英引导 MCTS / A\***：用 GA 精英序列与语义先验共同塑形 PUCT 先验，在实体图上做路径级搜索，并以多路径一致性聚合答案；
+4. **对比式检索增强 + 特征校准**：从开发集模板记忆中检索正/负证据修正先验；逻辑回归校准答案置信度，低置信自动拒答，抑制“高置信度错误”。
+
+---
+
+## 1. 目录结构
+
+```
+STAR-KG/
+├── data/
+│   ├── metaqa/                 # MetaQA 知识图谱与问答数据（kb.txt, 1/2/3-hop qa_test/dev）
+│   └── samples/                # 采样后的测试集、无答案集、开发集模板记忆、LLM 先验缓存
+├── star_kg/
+│   ├── kg.py                   # 带反向边的知识图谱与路径工具
+│   ├── qa.py                   # 问题解析、实体链接、类型推断、词法先验
+│   ├── llm.py                  # 大模型语义先验客户端与模板缓存
+│   ├── search.py               # Beam / A* / PUCT-MCTS 路径搜索
+│   ├── genetic.py              # 关系序列遗传算法
+│   ├── retrieval.py            # 对比式检索增强与逻辑回归校准、ECE/AURC 指标
+│   ├── pipeline.py             # STAR-KG 管线与 11 个对比/消融方法
+│   ├── evaluate.py             # 指标与汇总
+│   └── server.py               # FastAPI 后端（/api/query, /api/benchmark）
+├── static/                     # 前端（原生 HTML/CSS/JS，无外部 CDN 依赖）
+├── scripts/
+│   ├── prepare_samples.py      # 采样测试集/无答案集、构造开发集模板记忆
+│   ├── build_llm_priors.py     # 调用本地/在线大模型生成模板级先验缓存
+│   ├── fit_calibrators.py      # 开发集小样本置信度校准
+│   ├── run_experiments.py      # 主实验 / 消融 / 无答案压力测试
+│   ├── run_robustness.py       # 先验噪声鲁棒性实验
+│   ├── summarize_calibration.py# 校准指标汇总
+│   └── make_figures.py         # 论文图表生成
+├── results/                    # 指标 JSON、校准器、论文图表
+├── docs/                       # 课程论文（docx / pdf）与架构图
+├── requirements.txt
+├── start.bat                   # Windows 一键启动 Web 演示
+└── run_experiments.bat         # Windows 一键复现实验
+```
+
+## 2. 快速开始
+
+环境要求：Python 3.10+（已在 3.13 验证）、Windows / Linux / macOS 均可。
+
+```bash
+pip install -r requirements.txt
+
+# 启动 Web 演示（含后端与前端）
+python -m star_kg.server
+# 浏览器访问 http://127.0.0.1:8000
+```
+
+Windows 可直接双击 `start.bat`。
+
+### 复现实验
+
+数据与 LLM 先验缓存已随仓库提供，可直接复现（无需 GPU）：
+
+```bash
+# 1) 拟合置信度校准器（约 2~4 分钟）
+python scripts/fit_calibrators.py
+
+# 2) 可答题测试集（450 题）与无答案集（120 题）
+python scripts/run_experiments.py --split test
+python scripts/run_experiments.py --split unanswerable
+
+# 3) 校准指标汇总 + 先验噪声鲁棒性
+python scripts/summarize_calibration.py
+python scripts/run_robustness.py
+
+# 4) 重建图表
+python scripts/make_figures.py
+```
+
+### 可选：重新生成 LLM 语义先验
+
+仓库内的 `data/samples/llm_priors.json` 由 **Qwen2.5-7B-Instruct（GGUF Q4_K_M 量化，llama.cpp 本地 CPU 推理）** 对 337 个唯一问题模板批量生成并缓存。若需重新生成，可用任意 OpenAI 兼容接口：
+
+```bash
+# 以本地 llama-server 为例：
+python scripts/build_llm_priors.py \
+  --base-url http://127.0.0.1:8080/v1/chat/completions \
+  --model qwen2.5-7b-instruct --api-key sk-local --batch 8 --interval 0
+```
+
+也可通过环境变量 `STARKG_LLM_URL`、`STARKG_LLM_MODEL`、`STARKG_LLM_KEY` 指向 DeepSeek / Qwen 等在线服务。
+
+## 3. 数据集与实验设置
+
+* **知识图谱**：MetaQA 电影知识图谱，134,741 条三元组、43,234 个实体、9 种基础关系（加载时扩展为 18 种可遍历关系，含反向边）。
+* **可答题测试集**：MetaQA Vanilla 测试集，1/2/3 跳各随机采样 150 题，共 450 题（seed 固定）。
+* **无答案压力集**：120 题（每跳 40 题），把某模板的主题实体替换为随机实体，并确保该模板的预期关系序列在替换后的实体上无结果，用于评估拒答与幻觉抑制。
+* **开发集**：每跳 100 题用于拟合校准器；开发集 518 个唯一模板及其金标关系序列构成对比检索记忆库。
+* **对比方法**：`Beam-Lex`（词法基线）、`A*-Lex`、`Beam-LLM`、`A*-LLM`、`MCTS-LLM`、`GA-LLM`，以及完整 `STAR-KG` 与三个消融变体（去校准、去 GA、去检索、去 LLM）。
+* **评价指标**：Hits@1、集合级 F1、Exact-Set、金标关系序列命中率（Seq-Hit）、平均搜索节点数、ECE / Brier / AURC、80% 覆盖率下选择性准确率、无答案集拒答率。
+
+> 所有指标均由本仓库脚本在真实运行中产生，结果文件见 `results/`。
+
+## 3.1 主要实验结果（450 道可答题 + 120 道无答案题）
+
+| 方法 | 1-hop Hits@1 / F1 | 2-hop Hits@1 / F1 | 3-hop Hits@1 / F1 | 平均 Hits@1 | 平均 F1 |
+|---|---|---|---|---|---|
+| Beam-Lex（词法基线） | 0.860 / 0.895 | 0.927 / 0.830 | 0.347 / 0.277 | 0.711 | 0.667 |
+| Beam-LLM | 0.953 / 0.965 | 0.953 / 0.911 | 0.353 / 0.302 | 0.753 | 0.726 |
+| A*-Lex | 0.860 / 0.893 | 0.947 / 0.841 | 0.580 / 0.517 | 0.796 | 0.750 |
+| A*-LLM | 0.953 / 0.965 | 0.953 / 0.912 | 0.580 / 0.535 | 0.829 | 0.804 |
+| MCTS-LLM | 0.953 / 0.970 | 0.953 / 0.943 | 0.493 / 0.526 | 0.800 | 0.813 |
+| GA-LLM | 0.953 / 0.970 | 0.920 / 0.910 | 0.553 / 0.529 | 0.809 | 0.803 |
+| **STAR-KG（完整）** | **0.953 / 0.970** | **0.967 / 0.959** | **0.567 / 0.575** | **0.829** | **0.835** |
+
+* 完整 STAR-KG 在对比方法中取得最高的集合级 F1（0.835），Hits@1 与最强单方法持平；Seq-Hit 0.896。
+* 消融（相对完整模型）：去检索 → Hits@1 0.820（−0.009），Seq-Hit 0.880（−0.016）；去大模型 → F1 0.824（−0.011）；去 GA → F1 0.830（−0.005）。
+* 校准：ECE 由未校准的 0.371 降至 0.080，Brier 0.298 → 0.106，AURC 0.079 → 0.044；80% 覆盖率下选择性准确率由 0.831 升至 0.914。
+* 无答案压力集：STAR-KG 拒答率 35.8%（其余方法 0%–23.3%）。
+* 先验噪声（ρ=80%）：STAR-KG Hits@1 0.552（A*-LLM 0.581、Beam-LLM 0.504、MCTS-LLM 0.496、GA-LLM 0.304）。
+
+> 说明：LLM 语义先验由 Qwen2.5-7B-Instruct 对 337 个唯一模板离线生成；其中 272 个（80.7%）通过跳数一致性校验进入缓存，其余 65 个在推理时回退到词法先验与检索增强。所有数值均为本仓库脚本真实运行结果，详见 `results/` 与课程论文。
+
+## 4. 系统演示
+
+* 前端：`static/index.html`，支持方法切换、跳数自动推断、答案置信度环、证据路径、推理子图、GA 适应度曲线、MCTS 访问统计与对比检索证据展示。
+* 后端：`star_kg/server.py`（FastAPI），提供 `/api/query`、`/api/meta`、`/api/examples`、`/api/benchmark`。
+* 演示视频：见仓库 `docs/demo.mp4`（43 秒，1280×720，由系统真实运行截图合成，展示一次 3 跳查询的完整推理、校准与基准结果）。
+
+## 5. 课程论文
+
+论文（Word / PDF）位于 `docs/`：`202425220106_黄检法_STAR-KG知识图谱多跳推理方法.docx` 与同名 `.pdf`。GitHub 链接：<https://github.com/riverandstar/STAR-KG>。
+
+## 6. 许可
+
+代码采用 MIT License；MetaQA 数据遵循其原始知识共享许可（CC BY 4.0），仅用于课程学习与研究。

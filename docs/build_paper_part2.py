@@ -1,0 +1,410 @@
+# -*- coding: utf-8 -*-
+"""论文正文第 2~5 节、参考文献与附录（由 build_paper.py 调用）。"""
+from __future__ import annotations
+
+import os
+
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
+
+
+def continue_build(doc, g):
+    para, h1, h2, caption, add_figure, add_table = g["para"], g["h1"], g["h2"], g["caption"], g["add_figure"], g["add_table"]
+    f3, p1, getm, getu = g["f3"], g["p1"], g["getm"], g["getu"]
+    MT, MU, CALM, ROB = g["MT"], g["MU"], g["CALM"], g["ROB"]
+    TITLE, GITHUB = g["TITLE"], g["GITHUB"]
+
+    # ================= 2 问题定义与框架 =================
+    h1(doc, "2  问题定义与 STAR-KG 总体框架")
+    h2(doc, "2.1  问题定义")
+    para(doc,
+         "设知识图谱 G=(E, R, T)，其中 E 为实体集合，R 为关系集合，T⊆E×R×E 为三元组集合。本文取 R 为 9 种基础关系"
+         "（directed_by、written_by、starred_actors、release_year、has_genre、has_tags、in_language、has_imdb_rating、has_imdb_votes）"
+         "及其反向边构成的 18 种可遍历关系，记 r^-1 为关系 r 的反向遍历。给定自然语言问题 q 与主题实体 e_q∈E，"
+         "设期望跳数上界为 H∈{1,2,3}。一条长度为 k≤H 的推理路径可表示为实体序列与关系序列："
+         "π=(e_0, r_1, e_1, …, r_k, e_k)，其中 e_0=e_q，且 (e_{i-1}, r_i, e_i) 对应 KG 中的正/反向边。")
+    para(doc,
+         "多跳问答的目标是找到答案实体集合 A_q 及支撑路径集合 P_q。本文系统输出答案列表 A^、每条答案对应的证据路径，以及校准置信度 c∈[0,1]；"
+         "当 c 低于阈值 τ 或未找到可执行路径时系统选择拒答。与仅追求答案准确率的工作不同，本文同时关心三个问题："
+         "答案是否正确（Hits@1/F1）、证据是否可溯源（路径是否真实存在于 KG）、置信度是否可信（ECE/Brier/AURC 与拒答行为）。")
+
+    h2(doc, "2.2  总体框架")
+    para(doc,
+         "STAR-KG 的总体框架如图 1 所示，由语义先验、对比检索、遗传进化、路径搜索、校准拒答五个模块构成，整体呈“先验—搜索—证据—置信度”闭环：")
+    para(doc,
+         "（1）语义先验层：对问题做实体链接与模板抽象，得到模板 T(q) 与期望答案类型；以 T(q) 为单位向大模型请求关系级语义先验 P_LLM(r|T)，"
+         "并按模板缓存，配合实体类型定向修正方向；未见模板回退到词法先验。")
+    para(doc,
+         "（2）对比检索层：在开发集模板记忆中检索相近模板，以正负近邻的对比证据修正先验，得到 P′(r)，同时给出候选关系序列的检索支持度。")
+    para(doc,
+         "（3）遗传进化层：以关系序列为个体、以语义先验与 KG 执行质量为适应度，在离散关系组合空间中进化，输出精英序列集合 E。")
+    para(doc,
+         "（4）路径搜索层：把 E 作为位置级奖励注入先验引导的 PUCT 蒙特卡洛树搜索，在实体图上实例化具体路径，按多路径一致性聚合答案；"
+         "A* 与 Beam 作为同预算对照。")
+    para(doc,
+         "（5）校准拒答层：对每个候选答案提取 8 维特征，经逻辑回归校准得到置信度；置信度低于阈值或答案为空时拒答，否则输出答案、置信度与证据路径。")
+    add_figure(doc, "fig_framework.png", "图 1  STAR-KG 总体框架", width=15.6)
+
+    h2(doc, "2.3  设计原则与三大难题的对应")
+    para(doc,
+         "框架设计遵循四条原则：第一，大模型只做先验、不做判官，所有答案必须由知识图谱中的真实路径支撑，从机制上保证可溯源；"
+         "第二，先验、结构、检索三路证据互补，LLM 负责语义相关性，图结构负责可执行性，检索记忆负责历史经验；第三，用进化算法做全局探索、用树搜索做局部验证，"
+         "避免单一搜索策略陷入局部最优；第四，把置信度校准与拒答作为一等公民，使系统在不确定时敢于说“不知道”。"
+         "对应引言中的三大难题：真实世界到数字资产的转译对应“图谱构建与证据链”；同一策略跨越不同本体对应“模板级先验 + 关系词表可替换”的搜索器设计；"
+         "安全与可靠对应“校准—拒答—可溯源”的可信机制。")
+
+    # ================= 3 方法 =================
+    h1(doc, "3  方法")
+    h2(doc, "3.1  大模型语义先验与模板级摊销")
+    para(doc,
+         "直接让大模型回答多跳问题需要在其内部完成实体记忆与关系组合，容易产生幻觉且难以核验。本文把大模型限定为关系级语义先验器："
+         "给定问题模板 T(q)（主题实体替换为占位符 [E]）与实体类型标注 τ([E])，模型输出一条最可能的基础关系链。"
+         "提示词给出 9 种基础关系及 3 种反向关系的语义、方向规则与 6 个少样本示例，并要求严格输出 JSON。"
+         "本文使用 Qwen2.5-7B-Instruct 的 GGUF Q4_K_M 量化版本，通过 llama.cpp 在 CPU 上以 temperature=0.1 批量推理，"
+         "每批 8 个模板，337 个唯一模板共 43 批离线生成（另对关系链长度不足的模板补充跳数提示后重跑 15 批）。对模型输出的关系链按目标跳数做一致性校验，"
+         "272 个模板（80.7%）通过校验进入缓存；其余 65 个不完整先验在推理时回退到词法先验与检索增强。在线推理阶段只需一次哈希查表，大模型调用次数为 0，"
+         "按 570 道评测问题计，模板级摊销后的大模型调用约为 0.59 次/题。")
+    para(doc,
+         "方向修正：实验发现 7B 级模型对“需要哪些基础关系”的判断基本可靠，但常把遍历方向弄反（例如把“what does [E] act in”判为 starred_actors 而非 starred_actors^-1）。"
+         "为此，本文设计实体类型驱动的定向算法：先把模型输出截断到目标跳数 H，去掉所有反向标记得到基础关系链 (b_1,…,b_k)，再从起点实体类型出发逐步确定方向——"
+         "若当前类型为 movie，则第 i 步取正向 b_i，并把当前类型更新为 b_i 的值域类型；若当前类型等于 b_i 的值域类型，则取反向 b_i^-1 并回到 movie；"
+         "其余情况沿用正向。由于 9 种基础关系的定义域均为 movie、值域分别为 person/year/genre/tag/language/rating/votes，定向过程是确定性的。"
+         "该做法把大模型的“关系选择能力”与符号系统的“类型约束”拼接起来，避免了让模型做它并不擅长的方向判断。")
+    para(doc,
+         "设定向后的关系链为 s=(r_1,…,r_k)，则关系级先验定义为：对链中出现的关系按位置赋予 0.95、0.85、0.75 的基础分，"
+         "其余关系赋以平滑底分 ε=0.02，归一化后得到 P_LLM(r|T)。若模板未命中缓存，则回退到词法先验：依据问题中的词面线索（如 directed/director→directed_by、"
+         "starred/actor/appear→starred_actors 等）与短语方向规则打分，并对每个有线索的基础关系按 0.55 的比例补齐其反向关系，最后归一化。"
+         "在进入检索与搜索之前，系统将 P_LLM 与词法先验按 0.65:0.35 线性融合，以降低单一先验在复杂组合模板上的偶发偏差；实验显示该融合使 A*-LLM 的 Hits@1 由 0.813 提升至 0.829。")
+
+    h2(doc, "3.2  对比式检索增强的先验修正")
+    para(doc,
+         "大模型先验只依赖问题模板，无法利用“同模板历史题目在知识图谱上实际走通了哪条关系序列”这一经验。本文构建开发集模板记忆："
+         "对开发集中每个唯一模板，取其一个样本及其金标答案集合，用双向剪枝的最短关系序列回溯算法在 KG 上挖掘能够从主题实体到达金标答案的最短关系序列 s*。"
+         "具体地，先从金标答案集合反向计算每个剩余深度上可到达答案的实体集合 can_d，再从主题实体正向 DFS，只保留下一跳属于 can_{d-1} 的分支，"
+         "从而在 3 跳、数万实体的图上几秒内完成 518 个模板的序列挖掘。")
+    para(doc,
+         "对输入模板 T，用哈希 TF-IDF 向量（词级 unigram 与字符 3-gram 拼接，2048 维，哈希映射后 L2 归一化）检索余弦相似度最高的 k=12 个记忆模板，"
+         "记归一化权重 w_i=sim_i/Σ_j sim_j。对每个候选关系 r，定义对比支持度：")
+    para(doc, "    contrast(r) = [Σ_{i: r∈s_i} w_i − λ·Σ_{i: r∉s_i} w_i] / [Σ_{i: r∈s_i} w_i + Σ_{i: r∉s_i} w_i]  （当至少一个近邻包含 r 时；否则为 0）", indent=False, align="center", size=9.5, before=2, after=2)
+    para(doc,
+         "其中 λ=0.6 控制负证据的惩罚力度。若近邻模板普遍需要关系 r 而少数不需要，则 contrast(r) 接近 1；若多数近邻都不需要 r，则为负。"
+         "据此以指数形式修正先验：P′(r) ∝ P_LLM(r)·exp(β·contrast(r))，β=1.2。同时，对候选关系序列 s 计算序列级检索支持度 "
+         "retr(s)=Σ_{i: s∈S_i} w_i（S_i 为第 i 个近邻模板的金标序列集合），用于遗传算法的初始种群与 MCTS 精英候选。"
+         "该模块的作用有两层：一是在大模型先验正确时进一步锐化关系分布；二是在先验错误或被噪声破坏时，依靠记忆中的历史证据把先验拉回正确方向。")
+
+    h2(doc, "3.3  关系序列遗传算法")
+    para(doc,
+         "实体图上的路径数随跳数指数增长，但“哪些关系组合值得尝试”的搜索空间要小得多：3 跳只有 18^3=5 832 种关系序列，"
+         "其中大量序列在 KG 上不可执行。本文设计关系序列遗传算法（GA）在该离散空间中做全局进化，个体编码为长度 H 的关系序列 s=(r_1,…,r_H)。")
+    para(doc,
+         "适应度函数由语义项与图执行项加权组成：F(s)=0.55·Sem(s)+0.45·KG(s)−0.05·[A(s)=∅]。其中 Sem(s) 为序列先验得分，"
+         "等于平均对数先验除以最低概率对数后归一化到 [0,1]；A(s) 为从主题实体执行 s 得到的答案集合；KG(s) 在图执行成功时为 "
+         "0.4+0.4·TypeRatio(A(s))+0.2·min(1, log(1+|A(s)|)/log 16)，其中 TypeRatio 为答案与期望类型的匹配比例，执行失败时为 0。"
+         "该设计既偏好语义合理的关系链，又奖励能在图上真正落地、命中期望类型且具有适当答案规模的序列。")
+    para(doc,
+         "算法参数：种群规模 20，最大进化 12 代，精英保留 2 个，锦标赛选择规模 k=3，单点交叉概率 0.8，变异概率 0.25（变异时按先验加权重采样一个关系），"
+         "连续 5 代最优适应度无提升则早停。初始种群由三部分组成：大模型预测的关系链（若长度等于 H）、检索支持度最高的若干历史序列、按先验分布随机采样的序列。"
+         "进化结束后，按适应度保留前 2 条互异精英序列，并不直接改写 MCTS 的树先验（避免错误的精英序列把搜索带偏），而是把它们在图上完整实例化后作为独立候选源，"
+         "以 0.97 的折扣得分与 MCTS/A* 的候选合并，实现“全局进化探索 + 局部树搜索验证”的协同。")
+
+    h2(doc, "3.4  MCTS/A* 混合路径搜索与候选融合")
+    para(doc,
+         "在关系序列先验的基础上，本文用 PUCT 蒙特卡洛树搜索在实体图上实例化具体路径。搜索树的状态为一条具体实体路径 (e_0,…,e_d)，"
+         "动作是 (关系 r, 下一跳实体 e′)，其中关系按先验取前 6 个候选，每个关系最多展开 6 个下一跳（优先期望类型匹配、其次实体度数高者），"
+         "节点先验按 P_act(a)∝P′(r)(0.6+0.4·1[e′类型匹配]) 归一化。每次模拟按 PUCT 准则选择动作：")
+    para(doc, "    a* = argmax_a [ Q(s,a) + c_puct · P(s,a) · √N(s) / (1 + N(s,a)) ]", indent=False, align="center", size=9.5, before=2, after=2)
+    para(doc,
+         "其中 c_puct=1.4；未访问过的动作按先验加权采样优先试探。到达叶节点后，用贪心先验策略走完剩余跳数进行 rollout，"
+         "终端回报为 r=min(1, 1.05·prior_geo(s)·(0.35+0.65·1[e_H类型匹配]))，其中 prior_geo 为路径关系序列的几何平均先验；每次查询共模拟 48 次。"
+         "搜索结束后收集所有到达第 H 层的终端路径，路径得分为 prior_geo×(0.35+0.65·类型匹配)×(0.7+0.3·节点均值) 加访问次数微调；"
+         "同一答案可由多条路径到达，按答案聚合取最高路径分并加 0.01·log(1+支持路径数) 的一致性奖励。")
+    para(doc,
+         "单一树搜索存在方差：MCTS 的随机模拟可能漏掉高分路径，而束搜索在 3 跳高扇出场景下预算利用率低。为此，本文在完全相同的先验下再运行一次确定性 A* 搜索"
+         "（以 −log P′(r) 为边代价，g 为累计代价，h 为剩余跳数乘以最小边代价 −log max_r P′(r)，预算 220 个节点），将两组候选答案按答案合并："
+         "同一答案保留较高分路径并累加支持路径数；随后合并遗传算法精英序列的实例化答案。三者共同构成候选答案池。"
+         "最后，对得分最高的关系序列在 KG 上做一次完整实例化（bounded BFS 生成实体路径，答案集合直接由关系序列执行得到），"
+         "把被搜索预算截断而遗漏的答案以略低于 Top-1 的得分并入候选池，从而在保持首选证据链不变的前提下提升召回与集合级 F1。"
+         "作为消融对照，Beam-LLM、A*-LLM、MCTS-LLM、GA-LLM 各自只使用单一搜索/进化策略且不做候选融合。")
+
+    h2(doc, "3.5  特征校准与拒答")
+    para(doc,
+         "搜索结果给出答案得分，但路径得分高不等于答案正确：大模型先验可能出错，多路径一致可能只是图上的常见结构，类型匹配也可能因命名而误判。"
+         "本文把“答案是否正确”视为一个二分类校准问题，从每条结果中提取 8 维可解释特征（表 1）：Top-1 路径得分、支持该答案的终端路径数的对数、"
+         "Top-1 答案是否命中期望类型、Top-1 与 Top-2 的分数间隔、Top-1 路径关系序列的几何平均先验、检索记忆对该关系序列的支持度、"
+         "先验分布的负归一化熵（反映先验确定性）以及归一化跳数。")
+    add_table(doc, "表 1  置信度校准所用特征",
+              ["特征", "含义", "刻画的问题"],
+              [["top1_score", "Top-1 答案的最高路径得分", "搜索对该答案的支持强度"],
+               ["log_support", "到达该答案的终端路径数 log(1+n)", "多路径一致性"],
+               ["type_match", "答案是否命中期望类型", "类型约束满足度"],
+               ["margin", "Top-1 与 Top-2 的得分间隔", "答案间的区分度"],
+               ["seq_prior", "Top-1 路径关系序列的几何平均先验", "语义可信度"],
+               ["retrieval_support", "近邻模板中支持该序列的加权比例", "历史经验一致性"],
+               ["neg_entropy", "先验分布的负归一化熵", "先验确定性"],
+               ["hop_norm", "跳数 / 3", "任务难度"]],
+              widths=[2.8, 8.4, 4.2], font_size=8.5)
+    para(doc,
+         "校准器采用带 L2 正则的逻辑回归（λ=1.0），特征标准化后以全批量梯度下降加动量训练 300 步。训练集为开发集每跳 100 题、共 300 题，"
+         "标签 y=1 表示 Top-1 答案命中金标。推理时输出 c=σ(w·x+b)；当答案为空或 c<τ=0.5 时系统拒答。"
+         "选择逻辑回归而非深度模型的原因是：小样本下不易过拟合、系数可解释、训练与推理均在毫秒级完成，且与 ECE/AURC 等校准指标的评估口径一致。"
+         "从机制上看，幻觉抑制来自三层约束：答案必须由 KG 路径产生（可溯源）、多路径与检索证据共同支撑得分、低置信时拒绝作答而非编造。")
+
+    h2(doc, "3.6  复杂度与开销分析")
+    para(doc,
+         "设跳数为 H≤3、关系数 |R|=18、每关系展开分支 b、MCTS 模拟次数 S、GA 种群大小 P 与代数 G。Beam/A* 的节点预算为 B（本文 220）；"
+         "MCTS 每次模拟最多展开 H 层，单次代价 O(H·|R|·b)，总代价 O(S·H·|R|·b)，S=40 时约数千次邻居访问；"
+         "GA 每代评估 P 个序列，每个序列执行 H 次集合运算，总代价 O(G·P·H·|A|)，在 3 跳电影图上单题仍为毫秒级。"
+         "大模型开销通过模板级缓存被完全移到离线：337 个模板一次性生成先验，在线推理零调用；对比检索为 518×2048 的矩阵向量乘，耗时低于 0.2 ms。"
+         "因此 STAR-KG 在保持纯符号搜索毫秒级延迟的同时，获得了大模型的语义先验能力。")
+
+    # ================= 4 实验 =================
+    h1(doc, "4  实验与分析")
+    h2(doc, "4.1  数据集与实验设置")
+    para(doc,
+         "实验在 MetaQA 电影知识图谱问答数据集[6]上进行。知识图谱共 134 741 条三元组、43 234 个实体、9 种基础关系（扩展为 18 种可遍历关系）。"
+         "从 MetaQA Vanilla 测试集中按固定随机种子在 1/2/3 跳各采样 150 题，共 450 道可答题；另构造 120 道无答案压力题（每跳 40 题）："
+         "取某模板并把主题实体替换为随机实体，且验证该模板的预期关系序列在替换后的实体上执行结果为空。"
+         "开发集每跳采样 100 题用于拟合校准器（共 300 题）；开发集 518 个唯一模板及其金标关系序列构成检索记忆库；"
+         "评测涉及的 337 个唯一问题模板构成 LLM 先验的模板全集，其中 272 个（80.7%）通过跳数一致性校验，其余 65 个回退到词法先验与检索增强。")
+    add_table(doc, "表 2  数据集与实验规模",
+              ["项目", "规模", "说明"],
+              [["知识图谱", "134 741 三元组 / 43 234 实体", "MetaQA 电影图谱，18 种可遍历关系"],
+               ["可答题测试集", "450 题（1/2/3 跳各 150）", "每跳固定种子随机采样"],
+               ["无答案压力集", "120 题（每跳 40）", "随机实体替换且预期序列无结果"],
+               ["校准开发集", "300 题（每跳 100）", "用于拟合逻辑回归校准器"],
+               ["检索记忆库", "518 个唯一模板", "开发集模板 → 金标关系序列"],
+               ["LLM 先验模板", "337 个唯一模板（272 个有效）", "Qwen2.5-7B-Instruct 离线生成，通过跳数校验 80.7%"]],
+              widths=[3.0, 5.6, 6.6], font_size=8.5)
+    para(doc,
+         "对比方法包括：Beam-Lex（词法先验 + Beam）、A*-Lex（词法先验 + A*）、Beam-LLM、A*-LLM、MCTS-LLM、GA-LLM，"
+         "以及完整 STAR-KG 与四个消融变体（去校准 star_nocal、去遗传算法 star_no_ga、去对比检索 star_no_retr、去大模型 star_no_llm）。"
+         "评价指标为 Hits@1（Top-1 答案是否属于金标集合）、集合级 F1（预测集合取得分不低于 Top-1 得分 75% 的答案，最多 30 个）、"
+         "Exact-Set（答案集合完全一致）、Seq-Hit（Top-1 路径关系序列是否命中离线挖掘的金标关系序列，仅用于分析）、平均搜索节点数与单题耗时。"
+         "所有实验在同一台无 GPU 的笔记本电脑上完成（13 代 Intel i5-1340P，16 线程，32 GB 内存；Windows 11，Python 3.13），"
+         "大模型为 Qwen2.5-7B-Instruct（GGUF Q4_K_M，llama.cpp CPU 推理），先验离线缓存后评测阶段不调用大模型。")
+
+    h2(doc, "4.2  主实验结果")
+    rows = []
+    order = ["beam_lex", "astar_lex", "beam_llm", "astar_llm", "mcts_llm", "ga_llm", "star"]
+    labels = {"beam_lex": "Beam-Lex（词法基线）", "astar_lex": "A*-Lex（词法）", "beam_llm": "Beam-LLM", "astar_llm": "A*-LLM",
+              "mcts_llm": "MCTS-LLM", "ga_llm": "GA-LLM", "star": "STAR-KG（完整）"}
+    for m in order:
+        if m not in MT:
+            continue
+        cells = [labels[m]]
+        for h in (1, 2, 3):
+            cells.append(f"{f3(getm(m, h, 'hit1'))} / {f3(getm(m, h, 'f1'))}")
+        cells.append(f3(getm(m, "all", "hit1")))
+        cells.append(f3(getm(m, "all", "f1")))
+        cells.append(f3(getm(m, "all", "seq_hit")))
+        cells.append(f"{getm(m, 'all', 'avg_nodes'):.0f}")
+        rows.append(cells)
+    add_table(doc, "表 3  主实验结果（Hits@1 / F1，按跳数；Seq-Hit 为 Top-1 路径关系序列命中率）",
+              ["方法", "1-hop", "2-hop", "3-hop", "平均 Hits@1", "平均 F1", "Seq-Hit", "平均节点"],
+              rows, widths=[4.0, 2.2, 2.2, 2.2, 1.6, 1.4, 1.3, 1.2], font_size=7.8, highlight_row=rows.index([r for r in rows if r[0].startswith("STAR-KG")][0]) if any(r[0].startswith("STAR-KG") for r in rows) else None)
+    add_figure(doc, "fig_main.png", "图 2  各方法在 1/2/3 跳上的 Hits@1 与集合级 F1 对比", width=15.6)
+    para(doc,
+         f"从表 3 和图 2 可以观察到：（1）仅依赖词法线索的 Beam-Lex 与 A*-Lex 表现最弱，平均 Hits@1 分别为 {f3(getm('beam_lex', 'all', 'hit1'))} 与 "
+         f"{f3(getm('astar_lex', 'all', 'hit1'))}，说明在 2/3 跳问题中，仅靠表面词汇映射关系方向与多跳组合顺序并不可靠，尤其在问题含多个关系线索、需要反向遍历时容易选错关系。"
+         f"（2）引入大模型语义先验后，Beam-LLM、A*-LLM、MCTS-LLM、GA-LLM 的平均 Hits@1 分别达到 {f3(getm('beam_llm', 'all', 'hit1'))}、"
+         f"{f3(getm('astar_llm', 'all', 'hit1'))}、{f3(getm('mcts_llm', 'all', 'hit1'))}、{f3(getm('ga_llm', 'all', 'hit1'))}，"
+         "相对词法基线有显著提升，验证了“让大模型只做关系级语义先验”的有效性。")
+    para(doc,
+         f"（3）在单组件方法中，MCTS-LLM 与 A*-LLM 明显优于简单 Beam，说明树搜索的全局优先队列/访问计数机制比固定宽度束搜索更能把预算集中到高先验分支；"
+         f"GA-LLM 在 1/2 跳上同样表现稳健，但在 3 跳上受限于个体适应度的评价噪声，略低于树搜索。"
+         f"（4）完整 STAR-KG 取得平均 Hits@1 {f3(getm('star', 'all', 'hit1'))}、平均 F1 {f3(getm('star', 'all', 'f1'))}，"
+         f"在平均节点数仅 {getm('star', 'all', 'avg_nodes'):.1f} 的预算下达到最佳综合表现；Seq-Hit 为 {f3(getm('star', 'all', 'seq_hit'))}，"
+         "说明其首选路径在关系层面与金标序列高度一致，为答案提供了可核验的推理链。")
+
+    h2(doc, "4.3  消融实验")
+    arows = []
+    alabel = {"star": "STAR-KG（完整）", "star_nocal": "去校准（w/o Calibration）", "star_no_ga": "去遗传算法（w/o GA）",
+              "star_no_retr": "去对比检索（w/o Retrieval）", "star_no_llm": "去大模型（w/o LLM）"}
+    for m in ["star", "star_nocal", "star_no_ga", "star_no_retr", "star_no_llm"]:
+        if m not in MT:
+            continue
+        arows.append([alabel[m], f3(getm(m, "all", "hit1")), f3(getm(m, "all", "f1")), f3(getm(m, "all", "seq_hit")),
+                      f"{getm(m, 'all', 'avg_nodes'):.1f}", f"{getm(m, 'all', 'avg_time_ms'):.1f}"])
+    add_table(doc, "表 4  消融实验（450 道可答题）",
+              ["方法", "Hits@1", "F1", "Seq-Hit", "平均节点", "平均耗时/ms"],
+              arows, widths=[4.6, 2.2, 2.2, 2.2, 2.2, 2.2], font_size=8.2)
+    add_figure(doc, "fig_ablation.png", "图 3  消融实验对比", width=12.8)
+    para(doc,
+         f"表 4 与图 3 显示，各组件的增益来源不同且幅度有限：去掉对比检索（star_no_retr）后 Hits@1 由 {f3(getm('star', 'all', 'hit1'))} 降至 {f3(getm('star_no_retr', 'all', 'hit1'))}（−{f3(getm('star', 'all', 'hit1') - getm('star_no_retr', 'all', 'hit1'))}），"
+         f"Seq-Hit 由 {f3(getm('star', 'all', 'seq_hit'))} 降至 {f3(getm('star_no_retr', 'all', 'seq_hit'))}（−{f3(getm('star', 'all', 'seq_hit') - getm('star_no_retr', 'all', 'seq_hit'))}），"
+         "说明历史模板证据主要用于修正关系序列、把首选路径拉回正确关系链；其 F1 略高（0.838）是因为先验不够尖锐时预测集合更大、召回略升而精度略降。"
+         f"去掉大模型先验（star_no_llm）后 Hits@1 为 {f3(getm('star_no_llm', 'all', 'hit1'))}（与完整模型基本持平，差异在随机波动范围内），"
+         f"但 F1 由 {f3(getm('star', 'all', 'f1'))} 降至 {f3(getm('star_no_llm', 'all', 'f1'))}（−{f3(getm('star', 'all', 'f1') - getm('star_no_llm', 'all', 'f1'))}），"
+         "表明大模型先验的价值主要体现在答案集合的完整度（尤其 2 跳问题），而 65 个未通过跳数校验的模板回退到词法先验后与检索记忆高度重合，使 Top-1 命中率未受明显影响。"
+         f"去掉遗传算法（star_no_ga）后 Hits@1 不变（{f3(getm('star_no_ga', 'all', 'hit1'))}），F1 由 {f3(getm('star', 'all', 'f1'))} 降至 {f3(getm('star_no_ga', 'all', 'f1'))}（−{f3(getm('star', 'all', 'f1') - getm('star_no_ga', 'all', 'f1'))}），"
+         "说明 GA 精英候选为候选池补充了 MCTS/A* 未触达的答案，对集合级召回有稳定的小幅贡献。"
+         f"去掉校准（star_nocal）不改变 Hits@1 与 F1，但未校准置信度的 ECE 高达 {f3(CALM.get('star_nocal', {}).get('ece', 0))}，且不具备拒答能力（见 4.6 节）。"
+         "综合来看，MetaQA 上各组件带来的 Hits@1 增益在 0–0.9 个百分点量级，说明系统已接近模板级方法的精度瓶颈，剩余误差主要来自 3 跳组合语义与大答案集召回。")
+
+    h2(doc, "4.4  无答案压力测试")
+    urows = []
+    for m in order:
+        if m not in MU:
+            continue
+        urows.append([labels[m], p1(getu(m, "abstain_unans")), p1(getu(m, "false_answer_unans")), f"{getu(m, 'avg_nodes'):.0f}"])
+    add_table(doc, "表 5  无答案压力集上的拒答与误答",
+              ["方法", "拒答率（越高越安全）", "误答率（给出答案的比例）", "平均节点"],
+              urows, widths=[4.6, 3.6, 3.6, 2.2], font_size=8.2,
+              highlight_row=next((i for i, r in enumerate(urows) if r[0].startswith("STAR-KG")), None))
+    para(doc,
+         f"无答案压力集用于检验系统在“预期关系序列无结果”时是否敢于拒答。表 5 显示：完整 STAR-KG 的拒答率为 {p1(getu('star', 'abstain_unans'))}，"
+         f"高于 Beam-LLM（{p1(getu('beam_llm', 'abstain_unans'))}）、Beam-Lex（{p1(getu('beam_lex', 'abstain_unans'))}）、GA-LLM（{p1(getu('ga_llm', 'abstain_unans'))}）与 MCTS-LLM（{p1(getu('mcts_llm', 'abstain_unans'))}），"
+         f"而 A*-LLM、A*-Lex 与未校准的 STAR-KG 变体不做拒答（拒答率 0%）。"
+         "校准器综合路径得分、类型匹配、检索支持度与先验熵，当候选路径缺乏多路径与检索证据支撑时把置信度压到阈值以下，从而在部分无答案题上选择拒答。"
+         f"但仍需诚实指出，其余 {p1(1 - getu('star', 'abstain_unans'))} 的无答案题仍给出了答案：随机替换后的实体在稠密电影图上往往仍存在其他可执行路径，"
+         "而现有特征主要刻画“答案是否有路径支撑”，尚不能判断“该路径是否符合原问题的语义约束”。这说明无答案识别仍有较大提升空间，"
+         "未来可引入实体类型—问题类型一致性、关系约束可满足性等特征；同时拒答并非越高越好，可答题上的覆盖率（见 4.6 节）需要一并权衡。")
+
+    h2(doc, "4.5  先验噪声鲁棒性")
+    if ROB and ROB.get("series"):
+        levels = ROB.get("levels", [])
+        rrows = []
+        for se in ROB["series"]:
+            rrows.append([se["name"]] + [f3(se["values"].get(str(l), 0.0)) for l in levels])
+        add_table(doc, "表 6  不同先验噪声比例 ρ 下的 Hits@1（每跳 90 题，共 270 题）",
+                  ["方法"] + [f"ρ={int(l * 100)}%" for l in levels], rrows,
+                  widths=[3.8, 2.1, 2.1, 2.1, 2.1, 2.1], font_size=8.2)
+        add_figure(doc, "fig_robust.png", "图 4  先验噪声条件下的 Hits@1 变化", width=12.6)
+        star_vals = next((s["values"] for s in ROB["series"] if s["method"] == "star"), {})
+        mcts_vals = next((s["values"] for s in ROB["series"] if s["method"] == "mcts_llm"), {})
+        beam_vals = next((s["values"] for s in ROB["series"] if s["method"] == "beam_llm"), {})
+        ga_vals = next((s["values"] for s in ROB["series"] if s["method"] == "ga_llm"), {})
+        astar_vals = next((s["values"] for s in ROB["series"] if s["method"] == "astar_llm"), {})
+        noret_vals = next((s["values"] for s in ROB["series"] if s["method"] == "star_no_retr"), {})
+        para(doc,
+             "为检验框架在先验不可靠时的韧性，本文以比例 ρ 随机选取模板，把其 LLM 先验整体替换为随机重排的分布（ρ=0 表示原始先验，ρ=80% 表示八成模板的先验被破坏），"
+             "观察各方法 Hits@1 的变化。表 6 与图 4 表明：随着 ρ 增大，所有方法性能均下降，但下降形态不同。"
+             f"GA-LLM 对先验最敏感，由 ρ=0 的 {f3(ga_vals.get('0.0', 0))} 跌至 ρ=80% 的 {f3(ga_vals.get('0.8', 0))}，说明仅靠进化适应度难以在错误先验下稳定发现正确关系序列；"
+             f"Beam-LLM 由 {f3(beam_vals.get('0.0', 0))} 降至 {f3(beam_vals.get('0.8', 0))}，MCTS-LLM 由 {f3(mcts_vals.get('0.0', 0))} 降至 {f3(mcts_vals.get('0.8', 0))}；"
+             f"STAR-KG 由 {f3(star_vals.get('0.0', 0))} 降至 {f3(star_vals.get('0.8', 0))}，在 ρ=80% 时高于 Beam-LLM、MCTS-LLM 与 GA-LLM，"
+             f"并与确定性最强的 A*-LLM（{f3(astar_vals.get('0.8', 0))}）基本相当。"
+             f"消融进一步显示，去检索变体 star_no_retr 在 ρ=80% 时为 {f3(noret_vals.get('0.8', 0))}，仅比完整模型低 {f3(star_vals.get('0.8', 0) - noret_vals.get('0.8', 0))}："
+             "在极端噪声下，随机先验中高分的错误关系仍可能压过对比检索的指数修正（β=1.2），说明检索纠偏能力有上限。"
+             "原因在于：A* 搜索的确定性优先队列与混合候选合并提供了较稳定的兜底，而检索与进化在中等噪声（ρ≤40%）下贡献更明显。"
+             "未来可引入先验熵/一致性检测来自适应调节检索修正强度 β，在检测到先验不可靠时切换到纯检索/词法模式。")
+
+    h2(doc, "4.6  校准与选择性预测")
+    if CALM:
+        crows = []
+        clabel = {"beam_llm": "Beam-LLM", "astar_llm": "A*-LLM", "mcts_llm": "MCTS-LLM", "ga_llm": "GA-LLM", "star_nocal": "STAR-KG w/o Calib.", "star": "STAR-KG（校准后）"}
+        for m in ["beam_llm", "astar_llm", "mcts_llm", "ga_llm", "star_nocal", "star"]:
+            if m not in CALM:
+                continue
+            c = CALM[m]
+            crows.append([clabel.get(m, m), f3(c.get("ece")), f3(c.get("brier")), f3(c.get("aurc")), p1(c.get("sel_acc_80")),
+                          p1(c.get("coverage")), p1(c.get("abstain_unans")) if c.get("abstain_unans") is not None else "—"])
+        add_table(doc, "表 7  置信度校准与选择性预测指标（450 可答题 + 120 无答案题）",
+                  ["方法", "ECE↓", "Brier↓", "AURC↓", "SelAcc@80%", "覆盖率", "无答案拒答率"],
+                  crows, widths=[3.6, 1.5, 1.5, 1.5, 2.0, 1.8, 2.2], font_size=7.9,
+                  highlight_row=next((i for i, r in enumerate(crows) if r[0].startswith("STAR-KG（")), None),
+                  note="注：ECE、Brier、AURC 越低越好；SelAcc@80% 为保留置信度最高 80% 可答题时的准确率；覆盖率指可答题中未被拒答的比例。")
+        add_figure(doc, "fig_calibration.png", "图 5  可靠性图（左）与风险—覆盖率曲线（右）", width=15.6)
+        s = CALM.get("star", {})
+        sn = CALM.get("star_nocal", {})
+        para(doc,
+             f"表 7 与图 5 给出校准评估结果。完整 STAR-KG 的 ECE 为 {f3(s.get('ece'))}、Brier 为 {f3(s.get('brier'))}、AURC 为 {f3(s.get('aurc'))}，"
+             f"80% 覆盖率下选择性准确率为 {p1(s.get('sel_acc_80'))}（原始 450 题准确率 {p1(getm('star', 'all', 'hit1'))}），可答题覆盖率为 {p1(s.get('coverage'))}，无答案题拒答率为 {p1(s.get('abstain_unans'))}。"
+             f"与未校准变体（ECE={f3(sn.get('ece'))}，Brier={f3(sn.get('brier'))}，AURC={f3(sn.get('aurc'))}，SelAcc@80%={p1(sn.get('sel_acc_80'))}）相比，校准把 ECE 降低约 {f3(sn.get('ece', 0) - s.get('ece', 0))}、Brier 降低约 {f3(sn.get('brier', 0) - s.get('brier', 0))}，显著缓解了置信度与正确率之间的失配。"
+             "图 5（左）的可靠性图越贴近对角线表示置信度越可信：校准后的 STAR-KG 的可靠性曲线整体单调上升并贴近对角线（如置信度 0.74/0.85/0.96 的样本实际准确率分别为 0.84/0.99/0.99），"
+             "而未校准变体的散点大幅偏离对角线（如置信度约 0.45 的样本实际准确率接近 0.95、置信度约 0.55 的样本实际准确率接近 0，说明原始启发式得分不是概率，不能直接用于风险决策）；"
+             "图 5（右）的风险—覆盖率曲线中，STAR-KG 在覆盖率高于 65% 的区域错误率最低，而未校准变体在覆盖率 65%–85% 区间错误率明显抬升。"
+             "拒答阈值 τ 提供了可调的风险开关：τ=0.40 时覆盖率 95.3%、保留样本准确率 86.2%；τ=0.50 时覆盖率 88.7%、保留样本准确率 88.5%；"
+             "τ=0.55 时覆盖率 81.8%、保留样本准确率 91.0%。实际部署可按风险偏好选择 τ，这也是校准相对于固定阈值拒答的价值所在。")
+
+    h2(doc, "4.7  案例分析与系统演示")
+    para(doc,
+         "以 3 跳问题“when did the movies starred by [The Lovely Bones] actors release”为例（图 6）：系统先链接主题实体 The Lovely Bones，"
+         "检索记忆给出模板的历史序列 starred_actors → starred_actors^-1 → release_year（演员 → 其参演电影 → 上映年份），"
+         "大模型与词法融合先验为这三个关系提供了较高权重；GA 在 5 代内收敛到该序列，MCTS 经过 48 次模拟、访问 49 个树节点后聚合出 2009、2005、1998 等年份，"
+         "首选证据链为“The Lovely Bones—starred_actors→Stanley Tucci—starred_actors^-1→The Lovely Bones—release_year→2009”，"
+         "校准器给出 70.1% 的置信度（未拒答）。对照实验中，Beam-Lex 在 3 跳上仅取得 0.347 的 Hits@1，而 STAR-KG 为 0.567；"
+         "说明在 3 跳高扇出场景下，语义先验、检索记忆与树搜索的协同能把搜索预算集中到少数高概率关系链上。"
+         "图 6 界面左侧为答案与校准置信度环、8 维特征条，中部为可溯源证据路径，右侧为语义先验 Top-6、GA 适应度曲线与 MCTS 访问统计，"
+         "下方为按跳数分层的推理子图与对比式检索证据（近邻模板、对比支持度）。")
+    add_figure(doc, "fig_ui.png", "图 6  STAR-KG Web 系统推理界面（3 跳查询示例）", width=15.8)
+    para(doc,
+         "系统实现方面，后端采用 FastAPI 提供 /api/query、/api/meta、/api/examples 与 /api/benchmark 接口；"
+         "前端为无框架依赖的原生 HTML/CSS/JavaScript，使用内联 SVG 绘制推理子图与 GA 适应度曲线，可离线运行；"
+         "启动方式为 python -m star_kg.server 或双击 start.bat，仓库附带 1 分钟以内的演示视频 docs/demo.mp4。")
+    para(doc,
+         "失败案例分析：（1）标签/关键词类问题（如“describe the movie [E] in a few words”）语义开放，大模型先验在 has_tags、has_genre 之间摇摆，"
+         "而 MetaQA 中 has_tags 的答案分布又与常见类型词重叠，成为主要错误来源；（2）少数实体在 KG 中同时以大小写不同形式出现（如“Delbert Mann”与“delbert mann”），"
+         "答案集合评估时会把同指实体判为不同，影响集合级 F1；（3）离线自动挖掘的“金标关系序列”只保证可达性，不保证语义唯一性（同一对实体可能同时存在导演与编剧关系），"
+         "因此 Seq-Hit 指标对多解模板偏保守。")
+
+    h2(doc, "4.8  局限性讨论")
+    para(doc,
+         "本文工作仍存在以下局限：第一，模板级先验依赖问题模板的重复性，对完全开放、无固定句式的问题，模板命中率下降，需要退化为词法先验或在线调用大模型；"
+         "第二，实验在英文 MetaQA 电影图谱上完成，关系词表与实体类型体系相对封闭，迁移到医疗、金融、工业等真实领域时，需要替换关系 schema 并重新标注实体类型；"
+         "第三，关系链定向规则假设每种基础关系的定义域/值域类型已知，对于多域关系或类型歧义实体，定向可能出错；"
+         "第四，校准器在 300 道开发题上拟合，面对分布漂移（新领域、新问法）时需要在线更新或引入无标签校准；"
+         "第五，本文未引入多约束、多实体、否定与数值比较等复杂问法，真实场景中的“不可回答”判定也比本文的无答案压力集更复杂。")
+
+    # ================= 5 结论 =================
+    h1(doc, "5  结  论")
+    para(doc,
+         "本文面向多跳知识图谱问答，提出搜索—进化—检索—校准协同的混合推理框架 STAR-KG。该框架把大模型限制在模板级关系先验的位置，"
+         "用实体类型定向修正其方向性偏差；用对比式检索的开发集模板证据修正先验；用关系序列遗传算法在离散组合空间做全局探索；"
+         "以语义先验引导的 PUCT 蒙特卡洛树搜索与 A* 混合搜索在图上完成路径实例化，融合 GA 精英候选并按多路径一致性聚合答案；"
+         "最后用 8 维可解释特征上的逻辑回归校准置信度并支持拒答。"
+         f"在 MetaQA 1/2/3 跳测试集上，STAR-KG 取得了 {f3(getm('star', 'all', 'hit1'))} 的平均 Hits@1 与 {f3(getm('star', 'all', 'f1'))} 的平均 F1（对比方法中最高），"
+         f"校准使 ECE 从 {f3(CALM.get('star_nocal', {}).get('ece', 0))} 降至 {f3(CALM.get('star', {}).get('ece', 0))}；"
+         "消融、噪声与校准实验分别揭示了检索、进化、大模型先验与校准各自的作用边界：检索主要改善关系序列与 Top-1 命中，大模型先验与进化主要提升答案集合完整度，校准则决定了置信度能否被信任。")
+    para(doc,
+         "回扣课程报告提出的三道世界级难题：面向“真实世界到数字资产”的转译，本文用知识图谱上的可溯源路径把模型输出锚定在显式事实上；"
+         "面向“同一策略跨越不同本体”，模板级先验与关系词表解耦、类型定向规则可随 schema 替换，为跨域迁移提供了工程接口；"
+         "面向“复杂风险中的安全与可靠”，校准—拒答—多路径证据机制让系统在不确定时能够识别风险并拒绝危险输出。"
+         "未来工作包括：把关系词表与实体类型体系扩展为可插拔的领域本体；引入多约束与数值比较问法；"
+         "探索在线大模型与离线缓存的混合调度；以及在真实行业知识图谱上评估跨本体迁移与对抗鲁棒性。")
+
+    # ================= 参考文献 =================
+    h1(doc, "参 考 文 献")
+    refs = [
+        "[1] Miller A, Fisch A, Dodge J, et al. Key-value memory networks for directly reading documents[C]//Proceedings of the 2016 Conference on Empirical Methods in Natural Language Processing (EMNLP). 2016: 1400-1409.",
+        "[2] Sun H, Dhingra B, Zaheer M, et al. Open domain question answering using early fusion of knowledge bases and text[C]//Proceedings of EMNLP. 2018: 4231-4242.",
+        "[3] Sun H, Bedrax-Weiss T, Cohen W W. PullNet: Open domain question answering with iterative retrieval on knowledge bases and text[C]//Proceedings of EMNLP-IJCNLP. 2019: 2380-2390.",
+        "[4] Zhang J, Zhang X, Yu J, et al. Subgraph retrieval enhanced model for multi-hop knowledge base question answering[C]//Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (ACL). 2022: 5773-5784.",
+        "[5] He G, Lan Y, Jiang J, et al. Improving multi-hop knowledge base question answering by learning intermediate supervision signals[C]//Proceedings of the 14th ACM International Conference on Web Search and Data Mining (WSDM). 2021: 553-561.",
+        "[6] Zhang Y, Dai H, Kozareva Z, et al. Variational reasoning for question answering with knowledge graph[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2018: 6069-6076.",
+        "[7] Bordes A, Usunier N, Garcia-Duran A, et al. Translating embeddings for modeling multi-relational data[C]//Advances in Neural Information Processing Systems (NeurIPS). 2013: 2787-2795.",
+        "[8] Vashishth S, Sanyal S, Nitin V, et al. Composition-based multi-relational graph convolutional networks[C]//International Conference on Learning Representations (ICLR). 2020.",
+        "[9] Ren H, Hu W, Leskovec J. Query2box: Reasoning over knowledge graphs in vector space using box embeddings[C]//International Conference on Learning Representations (ICLR). 2020.",
+        "[10] Saxena A, Tripathi A, Talukdar P. Improving multi-hop question answering over knowledge graphs using knowledge base embeddings[C]//Proceedings of ACL. 2020: 4498-4507.",
+        "[11] Yasunaga M, Ren H, Bosselut A, et al. QA-GNN: Reasoning with language models and knowledge graphs for question answering[C]//Proceedings of NAACL-HLT. 2021: 535-546.",
+        "[12] Wei J, Wang X, Schuurmans D, et al. Chain-of-thought prompting elicits reasoning in large language models[C]//Advances in Neural Information Processing Systems (NeurIPS). 2022: 24824-24837.",
+        "[13] Yao S, Yu D, Zhao H, et al. Tree of thoughts: Deliberate problem solving with large language models[C]//Advances in Neural Information Processing Systems (NeurIPS). 2023.",
+        "[14] Lewis P, Perez E, Piktus A, et al. Retrieval-augmented generation for knowledge-intensive NLP tasks[C]//Advances in Neural Information Processing Systems (NeurIPS). 2020: 9459-9474.",
+        "[15] Karpukhin V, Oguz B, Min S, et al. Dense passage retrieval for open-domain question answering[C]//Proceedings of EMNLP. 2020: 6769-6781.",
+        "[16] Asai A, Wu Z, Wang Y, et al. Self-RAG: Learning to retrieve, generate, and critique through self-reflection[C]//International Conference on Learning Representations (ICLR). 2024.",
+        "[17] Luo L, Li Y, Haffari G, et al. Reasoning on graphs: Faithful and interpretable large language model reasoning[C]//International Conference on Learning Representations (ICLR). 2024.",
+        "[18] Sun J, Xu C, Tang L, et al. Think-on-graph: Deep and responsible reasoning of large language model on knowledge graph[C]//International Conference on Learning Representations (ICLR). 2024.",
+        "[19] Silver D, Huang A, Maddison C J, et al. Mastering the game of Go with deep neural networks and tree search[J]. Nature, 2016, 529(7587): 484-489.",
+        "[20] Hart P E, Nilsson N J, Raphael B. A formal basis for the heuristic determination of minimum cost paths[J]. IEEE Transactions on Systems Science and Cybernetics, 1968, 4(2): 100-107.",
+        "[21] Holland J H. Adaptation in Natural and Artificial Systems[M]. Ann Arbor: University of Michigan Press, 1975.",
+        "[22] Platt J. Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods[M]//Advances in Large Margin Classifiers. Cambridge: MIT Press, 1999: 61-74.",
+        "[23] Guo C, Pleiss G, Sun Y, et al. On calibration of modern neural networks[C]//Proceedings of the 34th International Conference on Machine Learning (ICML). 2017: 1321-1330.",
+        "[24] Geifman Y, El-Yaniv R. Selective classification for deep neural networks[C]//Advances in Neural Information Processing Systems (NeurIPS). 2017: 4878-4887.",
+        "[25] Ji Z, Lee N, Frieske R, et al. Survey of hallucination in natural language generation[J]. ACM Computing Surveys, 2023, 55(12): 1-38.",
+        "[26] Yang A, Yang B, Zhang B, et al. Qwen2.5 technical report[J]. arXiv preprint arXiv:2412.15115, 2024.",
+    ]
+    for ref in refs:
+        p = para(doc, ref, size=8.8, indent=False, align="justify", before=0, after=1, line=1.12)
+        p.paragraph_format.left_indent = Cm(0.75)
+        p.paragraph_format.first_line_indent = Cm(-0.75)
+
+    # ================= 附录 =================
+    h1(doc, "附录 A  代码仓库、复现说明与演示视频")
+    para(doc,
+         f"本文全部代码、数据采样脚本、LLM 先验缓存、校准器与实验脚本已托管于 GitHub：{GITHUB}。"
+         "仓库结构：star_kg/ 为算法与后端源码，static/ 为前端页面，scripts/ 为数据准备、先验生成、校准拟合、对比实验、鲁棒性实验与图表生成脚本，"
+         "data/ 为 MetaQA 数据与采样样本，results/ 为实验指标与校准器，docs/ 为课程论文与图表。")
+    para(doc,
+         "复现步骤：pip install -r requirements.txt；python scripts/fit_calibrators.py；python scripts/run_experiments.py --split test；"
+         "python scripts/run_experiments.py --split unanswerable；python scripts/summarize_calibration.py；python scripts/run_robustness.py；python scripts/make_figures.py。"
+         "Windows 用户可直接运行 run_experiments.bat 与 start.bat。演示视频位于 docs/demo.mp4（不超过 1 分钟）。"
+         "在线推理使用预缓存的模板先验，不依赖 GPU 与外网；如需重新生成先验，可按 README 说明用任意 OpenAI 兼容接口运行 scripts/build_llm_priors.py。")

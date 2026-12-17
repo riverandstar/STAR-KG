@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+"""在小样本开发集上拟合各方法的置信度校准器（逻辑回归）。
+
+用法：python scripts/fit_calibrators.py [--dev-per-hop 100]
+输出：results/calibrators/{method}.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from star_kg.evaluate import item_from_dict, load_jsonl  # noqa: E402
+from star_kg.llm import abstract_key  # noqa: E402
+from star_kg.pipeline import METHODS, StarKG  # noqa: E402
+from star_kg.qa import load_metaqa, sample_items  # noqa: E402
+from star_kg.retrieval import LogisticCalibrator  # noqa: E402
+
+DATA = os.path.join(ROOT, "data", "metaqa")
+OUT = os.path.join(ROOT, "results", "calibrators")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dev-per-hop", type=int, default=100)
+    ap.add_argument("--seed", type=int, default=100)
+    args = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+
+    t0 = time.time()
+    sk = StarKG()  # 不带校准器
+    dev_items = []
+    for hop in (1, 2, 3):
+        items = load_metaqa(os.path.join(DATA, f"{hop}-hop_qa_dev.txt"), hop, kg=None)
+        items = [it for it in items if it.entity in sk.kg.entities and it.answers]
+        dev_items.extend(sample_items(items, args.dev_per_hop, seed=args.seed + hop))
+    print("dev items:", len(dev_items), "llm cache:", len(sk.llm) if sk.llm else 0, flush=True)
+
+    X = {m: [] for m in METHODS}
+    y = []
+    for idx, it in enumerate(dev_items):
+        gold = set(it.answers)
+        for m in METHODS:
+            r = sk.run(it, m, with_details=False)
+            X[m].append(r["features"])
+            if m == METHODS[0]:
+                top1 = r["answers"][0]["answer"] if r["answers"] and not r["abstain"] else None
+                y.append(1.0 if (top1 is not None and top1 in gold) else 0.0)
+        if (idx + 1) % 50 == 0:
+            print(f"  {idx+1}/{len(dev_items)} elapsed {time.time()-t0:.1f}s", flush=True)
+
+    y = np.array(y)
+    print("positive rate:", round(float(y.mean()), 3))
+    for m in METHODS:
+        feat_names = list(X[m][0].keys())
+        mat = np.array([[d[k] for k in feat_names] for d in X[m]], dtype=np.float64)
+        cal = LogisticCalibrator(l2=1.0).fit(mat, y)
+        cal.save(os.path.join(OUT, f"{m}.json"))
+        acc = float(((cal.predict(mat) >= 0.5).astype(float) == y).mean())
+        print(f"  {m:14s} fit ok, train acc={acc:.3f}, b={cal.b:.3f}", flush=True)
+    print("done in %.1fs" % (time.time() - t0))
+
+
+if __name__ == "__main__":
+    main()
