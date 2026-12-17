@@ -204,8 +204,9 @@ def continue_build(doc, g):
               rows, widths=[4.0, 2.2, 2.2, 2.2, 1.6, 1.4, 1.3, 1.2], font_size=7.8, highlight_row=rows.index([r for r in rows if r[0].startswith("STAR-KG")][0]) if any(r[0].startswith("STAR-KG") for r in rows) else None)
     add_figure(doc, "fig_main.png", "图 2  各方法在 1/2/3 跳上的 Hits@1 与集合级 F1 对比", width=15.6)
     para(doc,
-         f"从表 3 和图 2 可以观察到：（1）仅依赖词法线索的 Beam-Lex 与 A*-Lex 表现最弱，平均 Hits@1 分别为 {f3(getm('beam_lex', 'all', 'hit1'))} 与 "
-         f"{f3(getm('astar_lex', 'all', 'hit1'))}，说明在 2/3 跳问题中，仅靠表面词汇映射关系方向与多跳组合顺序并不可靠，尤其在问题含多个关系线索、需要反向遍历时容易选错关系。"
+         f"从表 3 和图 2 可以观察到：（1）仅依赖词法线索的基线整体偏弱：Beam-Lex 平均 Hits@1 仅 {f3(getm('beam_lex', 'all', 'hit1'))}（全部方法中最低），"
+         f"A*-Lex 为 {f3(getm('astar_lex', 'all', 'hit1'))}；两者在 3 跳上分别为 {f3(getm('beam_lex', 3, 'hit1'))} 与 {f3(getm('astar_lex', 3, 'hit1'))}，"
+         "说明仅靠表面词汇映射关系方向与多跳组合顺序并不可靠，尤其在问题含多个关系线索、需要反向遍历时容易选错关系。"
          f"（2）引入大模型语义先验后，Beam-LLM、A*-LLM、MCTS-LLM、GA-LLM 的平均 Hits@1 分别达到 {f3(getm('beam_llm', 'all', 'hit1'))}、"
          f"{f3(getm('astar_llm', 'all', 'hit1'))}、{f3(getm('mcts_llm', 'all', 'hit1'))}、{f3(getm('ga_llm', 'all', 'hit1'))}，"
          "相对词法基线有显著提升，验证了“让大模型只做关系级语义先验”的有效性。")
