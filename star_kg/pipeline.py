@@ -8,11 +8,11 @@
   astar_llm    : 大模型先验 + A*
   mcts_llm     : 大模型先验 + PUCT MCTS
   ga_llm       : 大模型先验 + 遗传算法（关系序列进化）
-  star         : 完整 STAR-KG（LLM 先验 + 对比检索 + GA + 精英引导 MCTS + 校准）
+  star         : 完整 STAR-KG（LLM 先验 + 对比检索与序列锚定 + GA + MCTS/A* 混合搜索 + 校准）
   star_nocal   : 去掉校准（其余组件完整）
-  star_no_ga   : 去掉遗传算法（CRA + MCTS）
-  star_no_retr : 去掉对比检索（LLM + GA + MCTS）
-  star_no_llm  : 去掉大模型（词法 + CRA + GA + MCTS）
+  star_no_ga   : 去掉遗传算法（CRA + MCTS/A* + 校准）
+  star_no_retr : 去掉对比检索（LLM + GA + MCTS/A* + 校准）
+  star_no_llm  : 去掉大模型（词法 + CRA + GA + MCTS/A* + 校准）
 """
 from __future__ import annotations
 
@@ -168,6 +168,12 @@ class StarKG:
         use_beam = method in ("beam_lex", "beam_llm")
         use_astar = method in ("astar_lex", "astar_llm")
 
+        # 评测题目沿用 qid 种子（保证实验可复现）；Web 自由查询的 qid 含时间戳，改用 (实体, 模板, 跳数) 派生种子，
+        # 使同一问题重复查询得到完全一致的随机序列。
+        if str(item.qid).startswith("web-"):
+            seed_base = zlib.crc32(f"{entity}|{template}|{hop}".encode("utf-8")) % 10000
+        else:
+            seed_base = zlib.crc32(str(item.qid).encode("utf-8")) % 10000
         prior, prior_source = self.base_prior(template, use_llm=use_llm, noise=noise)
         retrieval_ev = None
         if use_cra and self.retriever is not None and noise is None:
@@ -214,7 +220,7 @@ class StarKG:
                     for s in retrieval_ev.get("seq_support", []):
                         if len(s["seq"]) == hop:
                             extra.append(s["seq"])
-                ga_res = ga_search(kg, entity, hop, prior, qtype, pop_size=20, generations=12, seed=zlib.crc32(item.qid.encode("utf-8")) % 10000, extra_seqs=extra)
+                ga_res = ga_search(kg, entity, hop, prior, qtype, pop_size=20, generations=12, seed=seed_base, extra_seqs=extra)
                 result["ga"] = {
                     "best_seq": ga_res["best_seq"],
                     "elite_seqs": ga_res["elite_seqs"],
@@ -256,7 +262,7 @@ class StarKG:
                     simulations=48,
                     branch=6,
                     c_puct=1.4,
-                    seed=(zlib.crc32(item.qid.encode("utf-8")) % 10000) + 7,
+                    seed=seed_base + 7,
                     max_rel=6,
                     elite_bonus=elite_bonus,
                 )

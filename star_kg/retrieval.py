@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import zlib
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -47,7 +48,8 @@ class HashingTFIDF:
         vec = np.zeros(self.dim, dtype=np.float32)
         toks = self._tokens(text)
         for t in toks:
-            h = hash(t) % self.dim
+            # 使用确定性哈希（crc32）而非 Python 内置 hash()，避免跨进程哈希随机化导致检索相似度漂移
+            h = zlib.crc32(t.encode("utf-8")) % self.dim
             vec[h] += 1.0
         if vec.sum() > 0:
             vec = np.log1p(vec)
