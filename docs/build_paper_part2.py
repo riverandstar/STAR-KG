@@ -344,7 +344,74 @@ def continue_build(doc, g):
              "τ=0.95 时为 96.9%/99.1%/75.8%；τ=0.97 时为 95.3%/99.1%/82.5%。默认取 τ=0.95，在保持 96.9% 可答题覆盖率的同时拒答约四分之三的无答案题。"
              "需要指出，校准器依赖开发集与测试集分布一致（本文均为与评测模板词表对齐的题目）；若部署到新领域、新问法，应在线收集少量反馈做重校准。")
 
-    h2(doc, "4.7  案例分析与系统演示")
+    h2(doc, "4.7  统计显著性、独立重复采样与模板冷启动分析")
+    SIG = g["_load"]("significance.json")
+    MT2 = g["_load"]("metrics_test2.json")
+    BLIND = g["_load"]("blind_memory.json")
+    cmplabels = {"beam_lex": "Beam-Lex（词法基线）", "beam_llm": "Beam-LLM", "astar_lex": "A*-Lex", "astar_llm": "A*-LLM",
+                 "mcts_llm": "MCTS-LLM", "ga_llm": "GA-LLM", "star_no_retr": "STAR-KG 去检索（w/o Retrieval）",
+                 "star_no_llm": "STAR-KG 去大模型（w/o LLM）", "star_no_ga": "STAR-KG 去遗传算法（w/o GA）"}
+    crows = []
+    for m in ["beam_lex", "beam_llm", "astar_lex", "astar_llm", "mcts_llm", "ga_llm", "star_no_retr", "star_no_llm", "star_no_ga"]:
+        c = SIG["comparisons"][m]
+        pv = 1.0
+        pv = c["mcnemar_p"]
+        ptxt = "1.00" if pv > 0.999 else (f"{pv:.2e}" if pv < 1e-4 else f"{pv:.3f}")
+        crows.append([cmplabels[m], f3(c["other_hit1"]),
+                      f"{c['delta_hit1']:+.3f} [{c['ci95_hit1'][0]:+.3f}, {c['ci95_hit1'][1]:+.3f}]",
+                      f"{c['discordant_star_only']} / {c['discordant_other_only']}", ptxt,
+                      f"{c['delta_f1']:+.3f} [{c['ci95_f1'][0]:+.3f}, {c['ci95_f1'][1]:+.3f}]"])
+    add_table(doc, "表 8  配对 bootstrap（10 000 次重采样）与精确 McNemar 检验（STAR-KG 相对各方法，450 题）",
+              ["对比方法", "对比方法 Hits@1", "ΔHits@1 [95% CI]", "不一致对 b / c", "McNemar p", "ΔF1 [95% CI]"],
+              crows, widths=[3.4, 1.6, 3.3, 1.6, 1.15, 3.3], font_size=7.4,
+              note="注：b 为仅 STAR-KG 答对、对比方法答错的题数，c 为仅对比方法答对、STAR-KG 答错的题数；Δ 为 STAR-KG 减对比方法；p 为双侧精确检验值。")
+    para(doc,
+         "为避免 450 题单次抽样的偶然性，本节对逐题 Hits@1 做配对 bootstrap（10 000 次重采样，固定随机种子 42）95% 置信区间与精确 McNemar 检验，结果见表 8。"
+         f"STAR-KG 相对 6 个单组件基线与去检索/去大模型/去遗传算法三个消融变体的 ΔHits@1 95% 置信区间均为正（或为 0）（如相对最强单方法 A*-LLM 为 {SIG['comparisons']['astar_llm']['delta_hit1']:+.3f}，"
+         f"95% CI [{SIG['comparisons']['astar_llm']['ci95_hit1'][0]:+.3f}, {SIG['comparisons']['astar_llm']['ci95_hit1'][1]:+.3f}]，b/c={SIG['comparisons']['astar_llm']['discordant_star_only']}/{SIG['comparisons']['astar_llm']['discordant_other_only']}，p={SIG['comparisons']['astar_llm']['mcnemar_p']:.2g}；"
+         f"相对去检索变体为 {SIG['comparisons']['star_no_retr']['delta_hit1']:+.3f}，p={SIG['comparisons']['star_no_retr']['mcnemar_p']:.2g}）；"
+         "而与去大模型、去遗传算法变体的差异为 0（b=c=0，p=1.00），与 4.3 节“提升主要来自检索锚定与自环过滤、大模型先验与进化在当前覆盖充分场景下边际有限”的结论一致。"
+         "由于所有对比均为同一测试集上的配对比较，McNemar 检验直接检验不一致对，比独立比例检验更敏感且不依赖正态近似。")
+    labels2 = {"beam_lex": "Beam-Lex（词法基线）", "beam_llm": "Beam-LLM", "astar_lex": "A*-Lex", "astar_llm": "A*-LLM",
+               "mcts_llm": "MCTS-LLM", "ga_llm": "GA-LLM", "star_no_retr": "STAR-KG 去检索", "star": "STAR-KG（完整）"}
+    rrows = []
+    for m in ["beam_lex", "beam_llm", "astar_lex", "astar_llm", "mcts_llm", "ga_llm", "star_no_retr", "star"]:
+        rrows.append([labels2[m], f3(getm(m, "all", "hit1")) + " / " + f3(getm(m, "all", "f1")),
+                      f3(MT2[m]["by_hop"]["all"]["hit1"]) + " / " + f3(MT2[m]["by_hop"]["all"]["f1"]),
+                      f"{(MT2[m]['by_hop']['all']['hit1'] - getm(m, 'all', 'hit1')) * 100:+.1f} pt"])
+    add_table(doc, "表 9  独立重复采样验证（主测试集 seed=2026+hop 与重复采样 seed=777+hop，各 450 题）",
+              ["方法", "主测试 Hits@1 / F1", "重复采样 Hits@1 / F1", "重复−主测试 Hits@1"],
+              rrows, widths=[3.6, 3.4, 3.6, 2.8], font_size=8.0)
+    para(doc,
+         "为排除“结论只对某一次随机抽样成立”的可能，本文以完全不同的随机种子（777+hop）从 MetaQA 测试集中重新按 1/2/3 跳各采样 150 题（共 450 题，与主测试集同分布但样本独立），"
+         "沿用同一套开发集拟合的校准器与同一份实现重跑全部 11 种方法，结果见表 9。"
+         f"在重复采样上，STAR-KG 取得 Hits@1 {f3(MT2['star']['by_hop']['all']['hit1'])}、F1 {f3(MT2['star']['by_hop']['all']['f1'])}、Seq-Hit {f3(MT2['star']['by_hop']['all']['seq_hit'])}，"
+         f"仍为全部方法最高；A*-LLM 为 {f3(MT2['astar_llm']['by_hop']['all']['hit1'])}/{f3(MT2['astar_llm']['by_hop']['all']['f1'])}，Beam-Lex 为 {f3(MT2['beam_lex']['by_hop']['all']['hit1'])}/{f3(MT2['beam_lex']['by_hop']['all']['f1'])}，"
+         f"去检索变体为 {f3(MT2['star_no_retr']['by_hop']['all']['hit1'])}/{f3(MT2['star_no_retr']['by_hop']['all']['f1'])}，去大模型变体为 {f3(MT2['star_no_llm']['by_hop']['all']['hit1'])}/{f3(MT2['star_no_llm']['by_hop']['all']['f1'])}。"
+         "各方法相对排序与主测试集一致，STAR-KG 与最强基线的差距仍在 0.15 以上，表明结论不依赖特定采样。")
+    if BLIND:
+        brows = [
+            ["完整开发集模板记忆", str(BLIND["memory_full"]), "1.000",
+             f3(BLIND["full_memory_star"]["all"]["hit1"]), f3(BLIND["full_memory_star"]["all"]["f1"]), f3(BLIND["full_memory_star"]["all"]["seq_hit"])],
+            ["剔除评测模板后的盲化记忆", str(BLIND["memory_blind"]), f"{BLIND['mean_top_sim_blind']:.3f}",
+             f3(BLIND["blind_star"]["all"]["hit1"]), f3(BLIND["blind_star"]["all"]["f1"]), f3(BLIND["blind_star"]["all"]["seq_hit"])],
+            ["无检索记忆（star_no_retr）", "0", "—",
+             f3(BLIND["no_retrieval_star"]["all"]["hit1"]), f3(BLIND["no_retrieval_star"]["all"]["f1"]), f3(BLIND["no_retrieval_star"]["all"]["seq_hit"])],
+        ]
+        add_table(doc, "表 10  模板记忆覆盖度分析（盲化记忆剔除全部 337 个评测模板）",
+                  ["记忆设置", "记忆模板数", "最近邻平均相似度", "Hits@1", "F1", "Seq-Hit"],
+                  brows, widths=[4.4, 1.9, 2.4, 1.8, 1.8, 1.8], font_size=8.0)
+        para(doc,
+             "最后回答一个审稿人/答辩中必然会被问到的问题：本文测试集的 337 个模板都能在开发集 518 个模板中找到同名模板，检索记忆的优势是否“过于依赖模板重复”？"
+             "为此构造模板盲化实验：从开发集记忆中剔除全部 337 个评测模板，仅保留其余 181 个模板（此时评测模板的最近邻平均余弦相似度由 1.000 降至 "
+             f"{BLIND['mean_top_sim_blind']:.3f}），其余组件不变，重新在测试集上评估（表 10）。"
+             f"盲化后 STAR-KG 仍取得 Hits@1 {f3(BLIND['blind_star']['all']['hit1'])}、F1 {f3(BLIND['blind_star']['all']['f1'])}、Seq-Hit {f3(BLIND['blind_star']['all']['seq_hit'])}，"
+             f"高于无检索记忆的 {f3(BLIND['no_retrieval_star']['all']['hit1'])}/{f3(BLIND['no_retrieval_star']['all']['f1'])} 与最强单组件 A*-LLM 的 {f3(getm('astar_llm', 'all', 'hit1'))}/{f3(getm('astar_llm', 'all', 'f1'))}，"
+             "说明在模板未被精确覆盖时，近邻检索、LLM 先验、遗传算法与 MCTS/A* 的协同仍能提供可用的冷启动能力；但较完整记忆下降约 0.13，"
+             "这诚实量化了本框架的适用边界——其高精度在很大程度上依赖“同类问题模板在开发/历史查询中重复出现”，这也是模板级检索记忆范式在开放域场景的主要局限。"
+             "后续可通过同义改写扩充模板记忆、跨模板序列迁移或提升大模型在未见组合模板上的先验完整性来缩小该差距。")
+
+    h2(doc, "4.8  案例分析与系统演示")
     para(doc,
          "以 3 跳问题“when did the movies starred by [The Lovely Bones] actors release”为例（图 6）：系统先链接主题实体 The Lovely Bones，"
          "检索记忆给出模板的历史序列 starred_actors → starred_actors^-1 → release_year（演员 → 其参演电影 → 上映年份），"
@@ -366,9 +433,9 @@ def continue_build(doc, g):
          "记忆选中了 directed_by 而非 written_by，说明模板级序列排序仍有改进空间；（3）自环答案过滤依赖“共享关系类问题不包含主题自身属性”的语义假设，若数据集把自环属性也列入金标，需按模板关闭该规则；"
          "（4）7B 级大模型对“共享演员/导演”类组合模板仍可能给出不完整关系链（65/337 个模板回退词法先验），当测试模板未被开发集记忆覆盖时性能会回落。")
 
-    h2(doc, "4.8  局限性讨论")
+    h2(doc, "4.9  局限性讨论")
     para(doc,
-         "本文工作仍存在以下局限：第一，模板级先验依赖问题模板的重复性，对完全开放、无固定句式的问题，模板命中率下降，需要退化为词法先验或在线调用大模型；"
+         "本文工作仍存在以下局限：第一，模板级先验与检索记忆依赖问题模板的重复性，对完全开放、无固定句式的问题，模板命中率下降；4.7 节盲化实验显示剔除评测模板后 Hits@1 由 0.989 降至 0.853（仍高于无检索 0.822 与最强基线 0.831），说明高精度相当程度依赖模板覆盖，未来需扩充同义模板记忆或提升大模型先验迁移能力；"
          "第二，实验在英文 MetaQA 电影图谱上完成，关系词表与实体类型体系相对封闭，迁移到医疗、金融、工业等真实领域时，需要替换关系 schema 并重新标注实体类型；"
          "第三，关系链定向规则假设每种基础关系的定义域/值域类型已知，对于多域关系或类型歧义实体，定向可能出错；"
          "第四，校准器在 300 道开发题上拟合，面对分布漂移（新领域、新问法）时需要在线更新或引入无标签校准；"
@@ -423,6 +490,9 @@ def continue_build(doc, g):
         "[24] Geifman Y, El-Yaniv R. Selective classification for deep neural networks[C]//Advances in Neural Information Processing Systems (NeurIPS). 2017: 4878-4887.",
         "[25] Ji Z, Lee N, Frieske R, et al. Survey of hallucination in natural language generation[J]. ACM Computing Surveys, 2023, 55(12): 1-38.",
         "[26] Yang A, Yang B, Zhang B, et al. Qwen2.5 technical report[J]. arXiv preprint arXiv:2412.15115, 2024.",
+        "[27] Pan S, Luo L, Wang Y, et al. Unifying large language models and knowledge graphs: A roadmap[J]. IEEE Transactions on Knowledge and Data Engineering, 2024, 36(7): 3580-3599.",
+        "[28] Edge D, Trinh H, Cheng N, et al. From local to global: A Graph RAG approach to query-focused summarization[J]. arXiv preprint arXiv:2404.16130, 2024.",
+        "[29] Yao S, Zhao J, Yu D, et al. ReAct: Synergizing reasoning and acting in language models[C]//International Conference on Learning Representations (ICLR). 2023.",
     ]
     for ref in refs:
         p = para(doc, ref, size=8.8, indent=False, align="justify", before=0, after=1, line=1.12)

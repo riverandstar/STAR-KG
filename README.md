@@ -18,7 +18,7 @@ STAR-KG 面向多跳知识图谱问答（KGQA），把 **搜索（Search）—�
 STAR-KG/
 ├── data/
 │   ├── metaqa/                 # MetaQA 知识图谱与问答数据（kb.txt, 1/2/3-hop qa_test/dev）
-│   └── samples/                # 采样后的测试集、无答案集、开发集模板记忆、LLM 先验缓存
+│   └── samples/                # 主测试集/无答案集/独立重复采样集、开发集记忆与盲化记忆、LLM 先验缓存
 ├── star_kg/
 │   ├── kg.py                   # 带反向边的知识图谱与路径工具
 │   ├── qa.py                   # 问题解析、实体链接、类型推断、词法先验
@@ -36,6 +36,9 @@ STAR-KG/
 │   ├── fit_calibrators.py      # 开发集小样本置信度校准
 │   ├── run_experiments.py      # 主实验 / 消融 / 无答案压力测试
 │   ├── run_robustness.py       # 先验噪声鲁棒性实验
+│   ├── statistical_tests.py    # 配对 bootstrap CI 与精确 McNemar 检验
+│   ├── run_second_sample.py    # 独立重复采样（新种子 450 题）全方法复验
+│   ├── run_blind_memory.py     # 模板盲化（冷启动）记忆覆盖度实验
 │   ├── summarize_calibration.py# 校准指标汇总
 │   ├── make_figures.py         # 论文图表生成
 │   └── make_demo_video.py      # Playwright 真实操作录屏 + 字幕 + edge-tts 旁白 → docs/demo.mp4
@@ -76,7 +79,12 @@ python scripts/run_experiments.py --split unanswerable
 python scripts/summarize_calibration.py
 python scripts/run_robustness.py
 
-# 4) 重建图表
+# 4) 统计显著性、独立重复采样与模板盲化实验
+python scripts/statistical_tests.py
+python scripts/run_second_sample.py
+python scripts/run_blind_memory.py
+
+# 5) 重建图表
 python scripts/make_figures.py
 ```
 
@@ -121,6 +129,9 @@ python scripts/build_llm_priors.py \
 * 冷启动（无检索记忆）下大模型先验价值明显：A*-LLM 相对 A*-Lex 的 Hits@1 +0.036、F1 +0.055；模板已被记忆覆盖时 LLM 先验与检索证据高度重合（去 LLM 变体 0.989 / 0.980，差异 ≤0.001）。
 * 校准（按方法各自标签正确拟合）：ECE 由未校准的 0.217 降至 **0.002**，Brier 0.092 → **0.011**，AURC 0.014 → **0.012**，80% 覆盖率下选择性准确率 88.9% → **99.2%**；默认阈值 τ=0.95 时可答题覆盖率 **96.9%**、无答案题拒答率 **75.8%**（其余方法 0%–23.3%）；τ=0.97 时拒答率 82.5%、覆盖率 95.3%。
 * 先验噪声（ρ=80%）：STAR-KG Hits@1 0.626，为全部方法最高（A*-LLM 0.581、去检索变体 0.544、Beam-LLM 0.500、MCTS-LLM 0.493、GA-LLM 0.304）。
+* 统计检验（配对 bootstrap 10 000 次 + 精确 McNemar）：STAR-KG 相对 6 个单组件基线与去检索/去大模型/去遗传算法消融的 ΔHits@1 95% CI 均为正（vs A*-LLM +0.158 [+0.124,+0.191]，p=8.5e-22；vs 去检索 +0.167 [+0.133,+0.202]，p=5.3e-23）；vs 去 LLM / 去 GA 差异为 0（p=1）。
+* 独立重复采样（新种子 777+hop，另 450 题）：STAR-KG Hits@1 0.984 / F1 0.966 / Seq-Hit 0.964，A*-LLM 0.831/0.765，Beam-Lex 0.733/0.672，去检索 0.822/0.808，方法与排序结论与主测试一致。
+* 模板盲化实验（从 518 模板记忆中剔除全部 337 个评测模板，仅留 181 个、最近邻平均相似度降至 0.756）：STAR-KG 仍达 Hits@1 0.853 / F1 0.847 / Seq-Hit 0.898，高于无检索 0.822/0.846 与 A*-LLM 0.831/0.811，但较完整记忆下降 0.136/0.132——诚实量化了模板记忆覆盖的贡献与开放域适用边界。
 
 > 说明：LLM 语义先验由 Qwen2.5-7B-Instruct 对 337 个唯一模板离线生成；其中 272 个（80.7%）通过跳数一致性校验进入缓存，其余 65 个在推理时回退到词法先验与检索增强。所有数值均为本仓库脚本真实运行结果，详见 `results/` 与课程论文。
 

@@ -9,6 +9,10 @@ if errorlevel 1 goto :err
 python scripts\summarize_calibration.py
 python scripts\run_robustness.py
 if errorlevel 1 goto :err
+python scripts\statistical_tests.py
+python scripts\run_second_sample.py
+python scripts\run_blind_memory.py
+if errorlevel 1 goto :err
 python scripts\make_figures.py
 echo.
 echo All experiments finished. Results are in the results folder.

@@ -1,0 +1,3660 @@
+[
+ {
+  "hop": 1,
+  "template": "what movies did [e] act in",
+  "seq": [
+   "starred_actors^-1"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "what movies did [Temuera Morrison] act in",
+  "n_answers": 3
+ },
+ {
+  "hop": 1,
+  "template": "what films did [e] act in",
+  "seq": [
+   "starred_actors^-1"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "what films did [Lily Tomlin] act in",
+  "n_answers": 8
+ },
+ {
+  "hop": 1,
+  "template": "what was [e] the director of",
+  "seq": [
+   "directed_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "what was [Omar Naim] the director of",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what did [e] direct",
+  "seq": [
+   "directed_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "what did [Gareth Carrivick] direct",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "[e] was the director of which movies",
+  "seq": [
+   "directed_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "[Joseph Losey] was the director of which movies",
+  "n_answers": 16
+ },
+ {
+  "hop": 1,
+  "template": "who is the director of [e]",
+  "seq": [
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who is the director of [Dark House]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "who was [e] directed by",
+  "seq": [
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who was [Sometimes They Come Back... Again] directed by",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what is the genre of the film [e]",
+  "seq": [
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what is the genre of the film [The Darjeeling Limited]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what genre of movie is [e]",
+  "seq": [
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genre of movie is [The Invention of Lying]",
+  "n_answers": 2
+ },
+ {
+  "hop": 1,
+  "template": "what was the genre of the movie [e]",
+  "seq": [
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what was the genre of the movie [The Princess and the Frog]",
+  "n_answers": 2
+ },
+ {
+  "hop": 1,
+  "template": "what type of film is [e]",
+  "seq": [
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what type of film is [Safe]",
+  "n_answers": 2
+ },
+ {
+  "hop": 1,
+  "template": "what is the genre of [e]",
+  "seq": [
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what is the genre of [Parallel Sons]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what is the genre of the movie [e]",
+  "seq": [
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what is the genre of the movie [Shalako]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what was the genre of the film [e]",
+  "seq": [
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what was the genre of the film [The Dunwich Horror]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "how would people rate [e]",
+  "seq": [
+   "has_imdb_rating"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_rating"
+   ]
+  ],
+  "seq_counts": [
+   3
+  ],
+  "qtype": "person",
+  "example": "how would people rate [Little Women]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "is [e] considered good",
+  "seq": [
+   "has_imdb_rating"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_rating"
+   ]
+  ],
+  "seq_counts": [
+   3
+  ],
+  "qtype": "movie",
+  "example": "is [Ciao, Professore!] considered good",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what do people think of [e]",
+  "seq": [
+   "has_imdb_rating"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_rating"
+   ]
+  ],
+  "seq_counts": [
+   3
+  ],
+  "qtype": "person",
+  "example": "what do people think of [Good Time Max]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "[e], is it any good",
+  "seq": [
+   "has_imdb_rating"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_rating"
+   ]
+  ],
+  "seq_counts": [
+   2
+  ],
+  "qtype": "movie",
+  "example": "[Goodbye Solo], is it any good",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what did audiences think of [e]",
+  "seq": [
+   "has_imdb_rating"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_rating"
+   ]
+  ],
+  "seq_counts": [
+   2
+  ],
+  "qtype": "movie",
+  "example": "what did audiences think of [An American Werewolf in London]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what is popular opinion about [e]",
+  "seq": [
+   "has_imdb_rating"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_rating"
+   ]
+  ],
+  "seq_counts": [
+   2
+  ],
+  "qtype": "movie",
+  "example": "what is popular opinion about [The Bad News Bears Go to Japan]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what rating would people give [e]",
+  "seq": [
+   "has_imdb_rating"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_rating"
+   ]
+  ],
+  "seq_counts": [
+   2
+  ],
+  "qtype": "rating",
+  "example": "what rating would people give [The Bells of St. Mary's]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "how popular was [e]",
+  "seq": [
+   "has_imdb_votes"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_votes"
+   ]
+  ],
+  "seq_counts": [
+   2
+  ],
+  "qtype": "movie",
+  "example": "how popular was [Les Misérables]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "how popular of a movie was [e]",
+  "seq": [
+   "has_imdb_votes"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_votes"
+   ]
+  ],
+  "seq_counts": [
+   2
+  ],
+  "qtype": "movie",
+  "example": "how popular of a movie was [Almost Famous]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what was the popularity rating of [e]",
+  "seq": [
+   "has_imdb_votes"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_votes"
+   ]
+  ],
+  "seq_counts": [
+   1
+  ],
+  "qtype": "rating",
+  "example": "what was the popularity rating of [Who Framed Roger Rabbit]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "how famous of a film was [e]",
+  "seq": [
+   "has_imdb_votes"
+  ],
+  "all_seqs": [
+   [
+    "has_imdb_votes"
+   ]
+  ],
+  "seq_counts": [
+   1
+  ],
+  "qtype": "movie",
+  "example": "how famous of a film was [Massacre at Central High]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "can you describe movie [e] in a few words",
+  "seq": [
+   "has_tags"
+  ],
+  "all_seqs": [
+   [
+    "has_tags"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "can you describe movie [Dog Soldiers] in a few words",
+  "n_answers": 2
+ },
+ {
+  "hop": 1,
+  "template": "can you give a few words describing [e]",
+  "seq": [
+   "has_tags"
+  ],
+  "all_seqs": [
+   [
+    "has_tags"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "can you give a few words describing [The Criminal Life of Archibaldo de la Cruz]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what words describe film [e]",
+  "seq": [
+   "has_tags"
+  ],
+  "all_seqs": [
+   [
+    "has_tags"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "what words describe film [Tokyo Sonata]",
+  "n_answers": 2
+ },
+ {
+  "hop": 1,
+  "template": "describe [e]",
+  "seq": [
+   "has_tags"
+  ],
+  "all_seqs": [
+   [
+    "has_tags"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "describe [Beethoven]",
+  "n_answers": 4
+ },
+ {
+  "hop": 1,
+  "template": "which words describe [e]",
+  "seq": [
+   "has_tags"
+  ],
+  "all_seqs": [
+   [
+    "has_tags"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "which words describe [The Cruel Sea]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "which person wrote [e]",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which person wrote [The Wolf Man]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "who was the writer of [e]",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who was the writer of [Extract]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "the film [e] was written by who",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the film [Speedy] was written by who",
+  "n_answers": 3
+ },
+ {
+  "hop": 1,
+  "template": "who was [e] written by",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who was [Saboteur] written by",
+  "n_answers": 3
+ },
+ {
+  "hop": 1,
+  "template": "who is the author of [e]",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who is the author of [Love Streams]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "who is the writer of [e]",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who is the writer of [I Can't Sleep]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "who in the world wrote [e]",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who in the world wrote [Kill!]",
+  "n_answers": 2
+ },
+ {
+  "hop": 1,
+  "template": "who wrote [e]",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who wrote [The Rainmaker]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "who is the creator of the film script for [e]",
+  "seq": [
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who is the creator of the film script for [Fast Times at Ridgemont High]",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "when was the film [e] released",
+  "seq": [
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when was the film [Let the Bullets Fly] released",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "when was [e] released",
+  "seq": [
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when was [The Muppets] released",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "what year was [e] released",
+  "seq": [
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "what year was [Walk Softly, Stranger] released",
+  "n_answers": 1
+ },
+ {
+  "hop": 1,
+  "template": "which movies are about [e]",
+  "seq": [
+   "has_tags^-1"
+  ],
+  "all_seqs": [
+   [
+    "has_tags^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "which movies are about [jonathan silverman]",
+  "n_answers": 2
+ },
+ {
+  "hop": 1,
+  "template": "which films are about [e]",
+  "seq": [
+   "has_tags^-1"
+  ],
+  "all_seqs": [
+   [
+    "has_tags^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "which films are about [reunion]",
+  "n_answers": 2
+ },
+ {
+  "hop": 1,
+  "template": "which movies was [e] a writer on",
+  "seq": [
+   "written_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which movies was [John Michael McDonagh] a writer on",
+  "n_answers": 3
+ },
+ {
+  "hop": 1,
+  "template": "what is a movie written by [e]",
+  "seq": [
+   "written_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "what is a movie written by [Roderick Thorp]",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "when did the films written by [e] release",
+  "seq": [
+   "written_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the films written by [Anthony Mann] release",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "when did the movies written by [e] release",
+  "seq": [
+   "written_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the movies written by [Emir Kusturica] release",
+  "n_answers": 5
+ },
+ {
+  "hop": 2,
+  "template": "the movies written by [e] starred who",
+  "seq": [
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the movies written by [John Alan Schwartz] starred who",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who are the directors of the films written by [e]",
+  "seq": [
+   "written_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the directors of the films written by [Laura Kerr]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who acted in the movies directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who acted in the movies directed by [Erik Poppe]",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "the screenwriter of [e] also wrote which films",
+  "seq": [
+   "written_by",
+   "written_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "the screenwriter of [Taxidermia] also wrote which films",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "the screenwriter [e] wrote films together with who",
+  "seq": [
+   "written_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the screenwriter [Oscar Wilde] wrote films together with who",
+  "n_answers": 7
+ },
+ {
+  "hop": 2,
+  "template": "the movies directed by [e] were written by who",
+  "seq": [
+   "directed_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the movies directed by [Curt Siodmak] were written by who",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who are film co-writers of [e]",
+  "seq": [
+   "written_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are film co-writers of [Monte Montgomery]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "which films share the same actor of [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which films share the same actor of [The Amityville Curse]",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "which directors co-directed films with [e]",
+  "seq": [
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which directors co-directed films with [Graham Baker]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "the scriptwriter of [e] also wrote which films",
+  "seq": [
+   "written_by",
+   "written_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "the scriptwriter of [Stir of Echoes] also wrote which films",
+  "n_answers": 34
+ },
+ {
+  "hop": 2,
+  "template": "what are the films that have the same screenwriter of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "what are the films that have the same screenwriter of [Femme Fatale]",
+  "n_answers": 13
+ },
+ {
+  "hop": 2,
+  "template": "what genres are the films written by [e] in",
+  "seq": [
+   "written_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres are the films written by [Brad Silberling] in",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "who are the directors of the movies written by [e]",
+  "seq": [
+   "written_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the directors of the movies written by [Paul Simon]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who wrote movies together with [e]",
+  "seq": [
+   "written_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who wrote movies together with [Todd McFarlane]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the genres of the films starred by [e]",
+  "seq": [
+   "starred_actors^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what are the genres of the films starred by [Philip Seymour Hoffman]",
+  "n_answers": 5
+ },
+ {
+  "hop": 2,
+  "template": "the actor [e] is a co-star of who",
+  "seq": [
+   "starred_actors^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the actor [Michael Dante] is a co-star of who",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "who are the actors in the movies directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the actors in the movies directed by [Jim Sheridan]",
+  "n_answers": 17
+ },
+ {
+  "hop": 2,
+  "template": "who are the writers of the movies acted by [e]",
+  "seq": [
+   "starred_actors^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the writers of the movies acted by [John Mills]",
+  "n_answers": 17
+ },
+ {
+  "hop": 2,
+  "template": "what are the films that are directed by the same director of [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "what are the films that are directed by the same director of [Little Miss Marker]",
+  "n_answers": 7
+ },
+ {
+  "hop": 2,
+  "template": "what genres do the films directed by [e] fall under",
+  "seq": [
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres do the films directed by [Vera Farmiga] fall under",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what genres are the films directed by [e] in",
+  "seq": [
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres are the films directed by [Pratibha Parmar] in",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the genres of the movies directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what are the genres of the movies directed by [Daniela Thomas]",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "the films acted by [e] were in which languages",
+  "seq": [
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "the films acted by [Atsuko Tanaka] were in which languages",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "the films written by [e] were in which languages",
+  "seq": [
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "the films written by [Peter Viertel] were in which languages",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "the movies written by [e] were released in which years",
+  "seq": [
+   "written_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "the movies written by [Paul Brown] were released in which years",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "when did the films starred by [e] release",
+  "seq": [
+   "starred_actors^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the films starred by [John Houseman] release",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "who are the actors of the screenwriter [e]",
+  "seq": [
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the actors of the screenwriter [Francis Edward Faragoh]",
+  "n_answers": 12
+ },
+ {
+  "hop": 2,
+  "template": "what are the films that have the same actor of [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "what are the films that have the same actor of [10 Questions for the Dalai Lama]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "which movies have the same actor of [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "which movies have the same actor of [When a Stranger Calls]",
+  "n_answers": 8
+ },
+ {
+  "hop": 2,
+  "template": "who are the writers of the films starred by [e]",
+  "seq": [
+   "starred_actors^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the writers of the films starred by [Ben Rosenfield]",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "which screenwriters co-wrote movies with [e]",
+  "seq": [
+   "written_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "which screenwriters co-wrote movies with [Mike Figgis]",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "when did the movies acted by [e] release",
+  "seq": [
+   "starred_actors^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the movies acted by [Ben Syder] release",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "what were the release dates of [e] written films",
+  "seq": [
+   "written_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "what were the release dates of [David Parker] written films",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "which films have the same screenwriter of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "which films have the same screenwriter of [The Toxic Avenger]",
+  "n_answers": 5
+ },
+ {
+  "hop": 2,
+  "template": "what languages are the movies directed by [e] in",
+  "seq": [
+   "directed_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what languages are the movies directed by [Jacques Doillon] in",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what genres do the films starred by [e] fall under",
+  "seq": [
+   "starred_actors^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres do the films starred by [Sepp Rist] fall under",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "when were the movies starred by [e] released",
+  "seq": [
+   "starred_actors^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when were the movies starred by [Lizzy Caplan] released",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what were the release years of the movies written by [e]",
+  "seq": [
+   "written_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "what were the release years of the movies written by [Chris Noonan]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "which movies share the same actor of [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which movies share the same actor of [The Court Jester]",
+  "n_answers": 59
+ },
+ {
+  "hop": 2,
+  "template": "who are the actors of the director [e]",
+  "seq": [
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the actors of the director [Guillermo del Toro]",
+  "n_answers": 7
+ },
+ {
+  "hop": 2,
+  "template": "who is listed as screenwriter of [e] acted films",
+  "seq": [
+   "starred_actors^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who is listed as screenwriter of [Marcel Journet] acted films",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who are the directors of the films starred by [e]",
+  "seq": [
+   "starred_actors^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the directors of the films starred by [Edith Massey]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who acted in the films written by [e]",
+  "seq": [
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who acted in the films written by [Lorne Michaels]",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "when did the films directed by [e] release",
+  "seq": [
+   "directed_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the films directed by [Kari Skogland] release",
+  "n_answers": 4
+ },
+ {
+  "hop": 2,
+  "template": "the actor in [e] also appears in which films",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the actor in [Live Free or Die] also appears in which films",
+  "n_answers": 6
+ },
+ {
+  "hop": 2,
+  "template": "the director [e] co-directed movies with who",
+  "seq": [
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the director [Barry Sonnenfeld] co-directed movies with who",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the languages spoken in the movies directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the languages spoken in the movies directed by [Rémy Belvaux]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what languages are the films starred by [e] in",
+  "seq": [
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what languages are the films starred by [Tom Tyler] in",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what languages are the movies acted by [e] in",
+  "seq": [
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what languages are the movies acted by [Sandy Dennis] in",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who are the actors in the films written by [e]",
+  "seq": [
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the actors in the films written by [Patrick Creadon]",
+  "n_answers": 4
+ },
+ {
+  "hop": 2,
+  "template": "the movies starred by [e] were in which languages",
+  "seq": [
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "the movies starred by [Emmy Rossum] were in which languages",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "when were the movies directed by [e] released",
+  "seq": [
+   "directed_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when were the movies directed by [Adam Brooks] released",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "who starred together with [e]",
+  "seq": [
+   "starred_actors^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who starred together with [Kate Jackson]",
+  "n_answers": 5
+ },
+ {
+  "hop": 2,
+  "template": "who starred movies for the writer [e]",
+  "seq": [
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who starred movies for the writer [Brad Lewis]",
+  "n_answers": 4
+ },
+ {
+  "hop": 2,
+  "template": "the films directed by [e] were in which genres",
+  "seq": [
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "the films directed by [Nick Park] were in which genres",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "what types are the movies written by [e]",
+  "seq": [
+   "written_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what types are the movies written by [Roderick Taylor]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "which films have the same actor of [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which films have the same actor of [Charlie Chan in Shanghai]",
+  "n_answers": 15
+ },
+ {
+  "hop": 2,
+  "template": "who wrote the screenplay for the movies starred by [e]",
+  "seq": [
+   "starred_actors^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who wrote the screenplay for the movies starred by [Helen Slater]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "which person wrote the films directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which person wrote the films directed by [Matthew Broderick]",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "the films directed by [e] were released in which years",
+  "seq": [
+   "directed_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "the films directed by [Jon Stewart] were released in which years",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "the screenwriter of [e] also wrote which movies",
+  "seq": [
+   "written_by",
+   "written_by^-1"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "the screenwriter of [The Spirit] also wrote which movies",
+  "n_answers": 4
+ },
+ {
+  "hop": 2,
+  "template": "who are the actors in the movies written by [e]",
+  "seq": [
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the actors in the movies written by [Casey Wilson]",
+  "n_answers": 5
+ },
+ {
+  "hop": 2,
+  "template": "what are the main languages in [e] acted films",
+  "seq": [
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the main languages in [Pierre Arditi] acted films",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the languages spoken in the films written by [e]",
+  "seq": [
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the languages spoken in the films written by [Karl Vollmöller]",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "what languages are the movies written by [e] in",
+  "seq": [
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what languages are the movies written by [Tage Danielsson] in",
+  "n_answers": 9
+ },
+ {
+  "hop": 2,
+  "template": "the movies directed by [e] were in which genres",
+  "seq": [
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "the movies directed by [Huck Botko] were in which genres",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "the movies directed by [e] starred who",
+  "seq": [
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the movies directed by [Rosser Goodman] starred who",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who wrote the screenplay for the movies directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who wrote the screenplay for the movies directed by [Rod Daniel]",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "what genres are the films acted by [e] in",
+  "seq": [
+   "starred_actors^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres are the films acted by [Donal McCann] in",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "which screenwriters co-wrote films with [e]",
+  "seq": [
+   "written_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "movie",
+  "example": "which screenwriters co-wrote films with [Peter Shaw]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who are the writers of the films directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the writers of the films directed by [Harvey Glazer]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the languages spoken in the films starred by [e]",
+  "seq": [
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the languages spoken in the films starred by [Ben Cross]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who starred in the films directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who starred in the films directed by [Ted Post]",
+  "n_answers": 13
+ },
+ {
+  "hop": 2,
+  "template": "what are the genres of the films directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what are the genres of the films directed by [Sergio Corbucci]",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "what are the primary languages in the films acted by [e]",
+  "seq": [
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the primary languages in the films acted by [Pierre Brasseur]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "the films directed by [e] starred which actors",
+  "seq": [
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the films directed by [Terence Davies] starred which actors",
+  "n_answers": 8
+ },
+ {
+  "hop": 2,
+  "template": "who are movie co-directors of [e]",
+  "seq": [
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are movie co-directors of [Joseph Losey]",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "what are the main languages in [e] written movies",
+  "seq": [
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the main languages in [Anthony Shaffer] written movies",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the primary languages in the movies written by [e]",
+  "seq": [
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the primary languages in the movies written by [Ari Folman]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who wrote the movies directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who wrote the movies directed by [Daniel Auteuil]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the primary languages in the movies directed by [e]",
+  "seq": [
+   "directed_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the primary languages in the movies directed by [Robert Hessens]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what languages are the films directed by [e] in",
+  "seq": [
+   "directed_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what languages are the films directed by [Mats Stenberg] in",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the main languages in [e] directed films",
+  "seq": [
+   "directed_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the main languages in [Carol Reed] directed films",
+  "n_answers": 2
+ },
+ {
+  "hop": 2,
+  "template": "who directed films together with [e]",
+  "seq": [
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who directed films together with [André Téchiné]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "what are the primary languages in the films written by [e]",
+  "seq": [
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the primary languages in the films written by [Sofia Coppola]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "which directors co-directed movies with [e]",
+  "seq": [
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which directors co-directed movies with [Guy Ritchie]",
+  "n_answers": 1
+ },
+ {
+  "hop": 2,
+  "template": "who co-directed films with [e]",
+  "seq": [
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who co-directed films with [Steve Miner]",
+  "n_answers": 3
+ },
+ {
+  "hop": 2,
+  "template": "who directed movies together with [e]",
+  "seq": [
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who directed movies together with [Ti West]",
+  "n_answers": 5
+ },
+ {
+  "hop": 2,
+  "template": "who are film co-directors of [e]",
+  "seq": [
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are film co-directors of [Robert Stevenson]",
+  "n_answers": 7
+ },
+ {
+  "hop": 3,
+  "template": "which person wrote the movies directed by the director of [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which person wrote the movies directed by the director of [Horton Hears a Who!]",
+  "n_answers": 3
+ },
+ {
+  "hop": 3,
+  "template": "who directed the movies written by the writer of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "directed_by"
+   ],
+   [
+    "written_by",
+    "written_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6,
+   6
+  ],
+  "qtype": "person",
+  "example": "who directed the movies written by the writer of [Millennium Actress]",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "when did the movies release whose actors also appear in the movie [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "release_year"
+   ],
+   [
+    "release_year",
+    "release_year^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6,
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the movies release whose actors also appear in the movie [Bigger Than Life]",
+  "n_answers": 51
+ },
+ {
+  "hop": 3,
+  "template": "what types are the movies written by the writer of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what types are the movies written by the writer of [Broadway Serenade]",
+  "n_answers": 6
+ },
+ {
+  "hop": 3,
+  "template": "what are the languages spoken in the movies whose writers also wrote [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the languages spoken in the movies whose writers also wrote [Sword of the Beast]",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "which person wrote the movies starred by the actors in [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which person wrote the movies starred by the actors in [The Client List]",
+  "n_answers": 12
+ },
+ {
+  "hop": 3,
+  "template": "what are the languages spoken in the movies whose directors also directed [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the languages spoken in the movies whose directors also directed [Son of Dracula]",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "who is listed as screenwriter of the movies directed by the [e] director",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who is listed as screenwriter of the movies directed by the [West Side Story] director",
+  "n_answers": 36
+ },
+ {
+  "hop": 3,
+  "template": "what were the release years of the movies that share actors with the movie [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "release_year"
+   ],
+   [
+    "release_year",
+    "release_year^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6,
+   6
+  ],
+  "qtype": "year",
+  "example": "what were the release years of the movies that share actors with the movie [Thunderbolt]",
+  "n_answers": 26
+ },
+ {
+  "hop": 3,
+  "template": "what are the languages spoken in the films whose writers also wrote [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the languages spoken in the films whose writers also wrote [Caravaggio]",
+  "n_answers": 2
+ },
+ {
+  "hop": 3,
+  "template": "what were the release dates of movies directed by the director of [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "what were the release dates of movies directed by the director of [Fantastic Voyage]",
+  "n_answers": 27
+ },
+ {
+  "hop": 3,
+  "template": "what were the release dates of movies starred by actors in [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "release_year"
+   ],
+   [
+    "release_year",
+    "release_year^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6,
+   6
+  ],
+  "qtype": "person",
+  "example": "what were the release dates of movies starred by actors in [Butter]",
+  "n_answers": 9
+ },
+ {
+  "hop": 3,
+  "template": "who starred movies for the director of [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who starred movies for the director of [Polyester]",
+  "n_answers": 21
+ },
+ {
+  "hop": 3,
+  "template": "who acted in the films written by the screenwriter of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who acted in the films written by the screenwriter of [Chain Lightning]",
+  "n_answers": 11
+ },
+ {
+  "hop": 3,
+  "template": "what genres are the films starred by [e] actors",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres are the films starred by [Short Circuit] actors",
+  "n_answers": 7
+ },
+ {
+  "hop": 3,
+  "template": "what genres do the movies that share screenwriters with [e] fall under",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres do the movies that share screenwriters with [Whores' Glory] fall under",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "what are the genres of the movies whose directors also directed [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what are the genres of the movies whose directors also directed [Endless Love]",
+  "n_answers": 5
+ },
+ {
+  "hop": 3,
+  "template": "who directed films for the writer of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who directed films for the writer of [I Shot Jesse James]",
+  "n_answers": 3
+ },
+ {
+  "hop": 3,
+  "template": "when did the films written by [e] writers release",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the films written by [National Lampoon's Vacation] writers release",
+  "n_answers": 17
+ },
+ {
+  "hop": 3,
+  "template": "what genres do the films that share directors with [e] fall under",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres do the films that share directors with [Gambling City] fall under",
+  "n_answers": 3
+ },
+ {
+  "hop": 3,
+  "template": "what genres are the films directed by the [e] director",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what genres are the films directed by the [Cadillac Man] director",
+  "n_answers": 6
+ },
+ {
+  "hop": 3,
+  "template": "the movies that share directors with the movie [e] are written by who",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "directed_by"
+   ],
+   [
+    "directed_by",
+    "directed_by^-1",
+    "written_by"
+   ],
+   [
+    "directed_by",
+    "written_by^-1",
+    "directed_by"
+   ],
+   [
+    "directed_by",
+    "written_by^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6,
+   6,
+   6,
+   6
+  ],
+  "qtype": "person",
+  "example": "the movies that share directors with the movie [King Lear] are written by who",
+  "n_answers": 8
+ },
+ {
+  "hop": 3,
+  "template": "what are the languages spoken in the movies starred by [e] actors",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the languages spoken in the movies starred by [The Smurfs] actors",
+  "n_answers": 2
+ },
+ {
+  "hop": 3,
+  "template": "when did the movies release whose writers also wrote [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the movies release whose writers also wrote [MacGruber]",
+  "n_answers": 2
+ },
+ {
+  "hop": 3,
+  "template": "who are the screenwriters that the actors in their movies also appear in the movie [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the screenwriters that the actors in their movies also appear in the movie [Three Little Words]",
+  "n_answers": 37
+ },
+ {
+  "hop": 3,
+  "template": "who acted in the films directed by the director of [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who acted in the films directed by the director of [Are You Listening?]",
+  "n_answers": 3
+ },
+ {
+  "hop": 3,
+  "template": "what are the genres of the films whose screenwriters also wrote [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what are the genres of the films whose screenwriters also wrote [The Big Knife]",
+  "n_answers": 3
+ },
+ {
+  "hop": 3,
+  "template": "the movies that share writers with the movie [e] were in which genres",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "the movies that share writers with the movie [The Black Swan] were in which genres",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "when did the movies release whose directors also directed [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the movies release whose directors also directed [Polytechnique]",
+  "n_answers": 2
+ },
+ {
+  "hop": 3,
+  "template": "who are the actors in the movies written by the writer of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the actors in the movies written by the writer of [The Man Who Planted Trees]",
+  "n_answers": 2
+ },
+ {
+  "hop": 3,
+  "template": "who directed the films written by the writer of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who directed the films written by the writer of [The Home of Dark Butterflies]",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "when did the films directed by the [e] director release",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "year",
+  "example": "when did the films directed by the [A Simple Plan] director release",
+  "n_answers": 14
+ },
+ {
+  "hop": 3,
+  "template": "what types are the films starred by actors in [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "has_genre"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "has_genre"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "genre",
+  "example": "what types are the films starred by actors in [They Won't Believe Me]",
+  "n_answers": 11
+ },
+ {
+  "hop": 3,
+  "template": "who are the directors that the actors in their movies also appear in the movie [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who are the directors that the actors in their movies also appear in the movie [Dodsworth]",
+  "n_answers": 29
+ },
+ {
+  "hop": 3,
+  "template": "who starred in the films whose screenwriters also wrote [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who starred in the films whose screenwriters also wrote [Dona Flor and Her Two Husbands]",
+  "n_answers": 3
+ },
+ {
+  "hop": 3,
+  "template": "what were the release dates of films directed by the director of [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "release_year"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "release_year"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "what were the release dates of films directed by the director of [Shark in Venice]",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "the films that share actors with the film [e] are directed by who",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the films that share actors with the film [The Deep] are directed by who",
+  "n_answers": 48
+ },
+ {
+  "hop": 3,
+  "template": "the films that share actors with the film [e] are written by who",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "written_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "written_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "the films that share actors with the film [Gods and Monsters] are written by who",
+  "n_answers": 64
+ },
+ {
+  "hop": 3,
+  "template": "what languages are the movies that share actors with [e] in",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what languages are the movies that share actors with [Madigan] in",
+  "n_answers": 4
+ },
+ {
+  "hop": 3,
+  "template": "who starred in the movies whose director also directed [e]",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "starred_actors"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "starred_actors"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "who starred in the movies whose director also directed [Rammbock]",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "which person directed the films acted by the actors in [e]",
+  "seq": [
+   "starred_actors",
+   "starred_actors^-1",
+   "directed_by"
+  ],
+  "all_seqs": [
+   [
+    "starred_actors",
+    "starred_actors^-1",
+    "directed_by"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "person",
+  "example": "which person directed the films acted by the actors in [Coco Before Chanel]",
+  "n_answers": 6
+ },
+ {
+  "hop": 3,
+  "template": "what are the primary languages in the films written by the screenwriter of [e]",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what are the primary languages in the films written by the screenwriter of [And the Band Played On]",
+  "n_answers": 1
+ },
+ {
+  "hop": 3,
+  "template": "what languages are the films that share directors with [e] in",
+  "seq": [
+   "directed_by",
+   "directed_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "directed_by",
+    "directed_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what languages are the films that share directors with [Torn Curtain] in",
+  "n_answers": 4
+ },
+ {
+  "hop": 3,
+  "template": "what languages are the films that share writers with [e] in",
+  "seq": [
+   "written_by",
+   "written_by^-1",
+   "in_language"
+  ],
+  "all_seqs": [
+   [
+    "written_by",
+    "written_by^-1",
+    "in_language"
+   ]
+  ],
+  "seq_counts": [
+   6
+  ],
+  "qtype": "language",
+  "example": "what languages are the films that share writers with [Brave New World] in",
+  "n_answers": 2
+ }
+]
