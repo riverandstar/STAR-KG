@@ -204,8 +204,11 @@
 
   function renderPaths(r) {
     const ans = r.answers || [];
-    const paths = [];
-    ans.slice(0, 3).forEach((a, ai) => (a.paths || []).slice(0, ai === 0 ? 2 : 1).forEach((p) => paths.push({ answer: a.answer, ...p })));
+    let paths = (r.evidence_paths || []).map((p) => ({ answer: p.answer, seq: p.seq, entities: p.entities, score: p.score }));
+    if (!paths.length) {
+      // 兼容旧接口：无 evidence_paths 时退回从答案路径构造
+      ans.slice(0, 3).forEach((a, ai) => (a.paths || []).slice(0, ai === 0 ? 1 : 1).forEach((p) => paths.push({ answer: a.answer, ...p })));
+    }
     $("#path-count").textContent = `${paths.length} 条候选证据`;
     const wrap = $("#path-list");
     if (!paths.length) {

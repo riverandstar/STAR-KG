@@ -55,28 +55,28 @@ def main():
         dev_items.extend(sample_items(items, args.dev_per_hop, seed=args.seed + hop))
     print("dev items:", len(dev_items), "llm cache:", len(sk.llm) if sk.llm else 0, flush=True)
 
+    # 关键：每个方法用“自身 Top-1 是否正确”作为校准标签，而不能共用某一个基线方法的标签，
+    # 否则校准器学到的是“预测另一方法是否答对”，导致 ECE 与拒答行为全部失真。
     X = {m: [] for m in METHODS}
-    y = []
+    Y = {m: [] for m in METHODS}
     for idx, it in enumerate(dev_items):
         gold = set(it.answers)
         for m in METHODS:
             r = sk.run(it, m, with_details=False)
             X[m].append(r["features"])
-            if m == METHODS[0]:
-                top1 = r["answers"][0]["answer"] if r["answers"] and not r["abstain"] else None
-                y.append(1.0 if (top1 is not None and top1 in gold) else 0.0)
+            top1 = r["answers"][0]["answer"] if r["answers"] else None
+            Y[m].append(1.0 if (top1 is not None and top1 in gold) else 0.0)
         if (idx + 1) % 50 == 0:
             print(f"  {idx+1}/{len(dev_items)} elapsed {time.time()-t0:.1f}s", flush=True)
 
-    y = np.array(y)
-    print("positive rate:", round(float(y.mean()), 3))
     for m in METHODS:
+        y = np.array(Y[m])
         feat_names = list(X[m][0].keys())
         mat = np.array([[d[k] for k in feat_names] for d in X[m]], dtype=np.float64)
         cal = LogisticCalibrator(l2=1.0).fit(mat, y)
         cal.save(os.path.join(OUT, f"{m}.json"))
         acc = float(((cal.predict(mat) >= 0.5).astype(float) == y).mean())
-        print(f"  {m:14s} fit ok, train acc={acc:.3f}, b={cal.b:.3f}", flush=True)
+        print(f"  {m:14s} pos_rate={y.mean():.3f}, fit acc={acc:.3f}, b={cal.b:.3f}", flush=True)
     print("done in %.1fs" % (time.time() - t0))
 
 

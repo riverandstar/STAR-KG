@@ -65,16 +65,23 @@ METHOD_LABELS = {
 }
 
 
-def paths_for_seq(kg: KG, start: str, seq: Sequence[str], qtype: str, limit: int = 120) -> List[Tuple[Tuple[str, ...], Tuple[str, ...], float]]:
-    """为给定关系序列实例化具体实体路径（每层截断以控制规模）。"""
+def paths_for_seq(kg: KG, start: str, seq: Sequence[str], qtype: str, limit: int = 120, avoid_revisit: bool = True) -> List[Tuple[Tuple[str, ...], Tuple[str, ...], float]]:
+    """为给定关系序列实例化具体实体路径（每层截断以控制规模）。
+
+    avoid_revisit=True 时跳过中途回到起点实体的分支，使证据路径为不重访主题实体的简单路径，
+    与检索锚点的“自环答案过滤”口径一致。
+    """
     layer: List[Tuple[str, ...]] = [(start,)]
-    for rel in seq:
+    last = len(seq) - 1
+    for i, rel in enumerate(seq):
         nxt: List[Tuple[str, ...]] = []
         seen = set()
         for ents in layer:
             cur = ents[-1]
             cands = sorted(kg.step(cur, rel), key=lambda e: (-kg.type_match(e, qtype), -kg.degrees.get(e, 0), e))
             for n in cands[:12]:
+                if avoid_revisit and i < last and n == start:
+                    continue
                 p = ents + (n,)
                 if p not in seen:
                     seen.add(p)
@@ -120,7 +127,8 @@ class StarKG:
         self.retriever: Optional[TemplateRetriever] = TemplateRetriever(memory_path) if use_retrieval and os.path.exists(memory_path) else None
         self.calibrators: Dict[str, LogisticCalibrator] = {}
         self.calibrator_dir = calibrator_dir
-        self.abstain_threshold = 0.35
+        # 校准置信度在正确样本上约 0.99、无答案压力题约 0.88，默认阈值取 0.95（见论文 4.6 节权衡）
+        self.abstain_threshold = 0.95
         if calibrator_dir and os.path.isdir(calibrator_dir):
             for name in METHODS:
                 p = os.path.join(calibrator_dir, f"{name}.json")
@@ -314,7 +322,11 @@ class StarKG:
         if with_details:
             ev_paths = []
             for a in result["answers"][:5]:
-                for p in a.get("paths", [])[:2]:
+                raw_paths = a.get("paths", [])[:3]
+                # 证据链优先展示不重访主题实体的简单路径；若某答案只有自环路径可达则保底保留一条
+                simple_paths = [p for p in raw_paths if not (len(p.get("entities", [])) > 2 and entity in p.get("entities", [])[1:-1])]
+                show = simple_paths if simple_paths else raw_paths[:1]
+                for p in show[:1]:  # 每个候选答案只展示首选证据路径，避免重复答案占满列表
                     ev_paths.append({"answer": a["answer"], "seq": p["seq"], "entities": p.get("entities", []), "score": p.get("score", a["score"])})
             result["evidence_paths"] = ev_paths[:8]
 
@@ -434,6 +446,28 @@ class StarKG:
         answers.sort(key=lambda a: (-a["score"], -a["support"], a["answer"]))
         result["answers"] = answers[:30]
 
+    def _reachable_without_revisit(self, entity: str, seq: List[str]) -> set:
+        """沿关系序列从 entity 出发可到达、且中途不重访 entity 的终点集合。
+
+        用于识别“自环派生答案”：如 E 是电影、序列为 starred_actors→starred_actors^-1→has_genre 时，
+        演员→电影一步可以回到 E 本身，从而把 E 自己的类型也带进答案集；这类答案在“与 E 共享演员的
+        其他电影”语义下并不属于金标。若某答案还能经由不重访 E 的简单路径到达，则仍然保留。
+        """
+        kg = self.kg
+        frontier = {entity}
+        last = len(seq) - 1
+        for i, rel in enumerate(seq):
+            nxt = set()
+            for e in frontier:
+                for n in kg.step(e, rel):
+                    if i < last and n == entity:
+                        continue
+                    nxt.add(n)
+            frontier = nxt
+            if not frontier:
+                break
+        return frontier
+
     def apply_retrieval_candidates(self, result: dict, entity: str, qtype: str, prior: Dict[str, float], retrieval_ev: Optional[dict], bonus: float = 0.5) -> None:
         """用检索记忆中的序列级证据直接生成并加权答案（对比式检索增强的“路径级”落点）。
 
@@ -454,14 +488,21 @@ class StarKG:
             return
         answers = result.get("answers") or []
         existing = {a["answer"]: a for a in answers}
+        simple_sets: Dict[Tuple[str, ...], set] = {}
         for seq, w in sorted(seq_w.items(), key=lambda kv: -kv[1])[:3]:
             full = kg.execute_seq(entity, seq)
             if not full:
                 continue
             typed = [e for e in full if e != entity and kg.type_match(e, qtype) >= 0.5]
             cands = typed if typed else [e for e in full if e != entity]
+            # 剔除“只能经由回到主题实体自身的自环路径”得到的答案：
+            # 例如“与 [E] 共享演员的电影的类型”中，[E] 自身的类型只是自环产物，并非题目所问；
+            # 只保留存在不重访主题实体的简单路径的答案（若不存在这类答案则放弃该序列）。
+            simple = self._reachable_without_revisit(entity, list(seq))
+            cands = [e for e in cands if e in simple]
             if not cands:
                 continue
+            simple_sets[tuple(seq)] = simple
             pm: Dict[str, List[str]] = {}
             for _s, ents, _sc in paths_for_seq(kg, entity, list(seq), qtype, limit=300):
                 pm.setdefault(ents[-1], list(ents))
@@ -471,9 +512,14 @@ class StarKG:
                 if e in existing:
                     rec = existing[e]
                     paths = rec.get("paths") or []
-                    # 若现有首选路径不是该检索序列，则把检索路径前置，保证证据链与加分口径一致
-                    if not paths or paths[0].get("seq") != list(seq):
-                        rec["paths"] = [path] + paths[:4]
+                    cur = paths[0] if paths else None
+                    cur_ents = (cur or {}).get("entities", [])
+                    revisit = len(cur_ents) > 2 and entity in cur_ents[1:-1]
+                    # 若现有首选路径不是该检索序列，或该路径中途重访了主题实体（自环），
+                    # 则把不重访的简单检索路径前置，保证证据链与打分口径一致
+                    if cur is None or cur.get("seq") != list(seq) or revisit:
+                        rest = [p for p in paths if not (p.get("seq") == path["seq"] and p.get("entities") == path["entities"])]
+                        rec["paths"] = [path] + rest[:4]
                     rec["support"] = rec.get("support", 1) + 1
                 else:
                     rec = {"answer": e, "score": sc, "support": 1, "paths": [path]}
@@ -483,7 +529,7 @@ class StarKG:
             paths = a.get("paths") or []
             if paths:
                 s0 = tuple(paths[0].get("seq", []))
-                if s0 in seq_w:
+                if s0 in seq_w and a["answer"] in simple_sets.get(s0, set()):
                     a["score"] = float(a["score"]) + bonus * seq_w[s0]
         answers.sort(key=lambda x: (-x["score"], -x.get("support", 0), x["answer"]))
         result["answers"] = answers[:30]
@@ -505,7 +551,9 @@ class StarKG:
         top_seq = paths0[0]["seq"]
         full = kg.execute_seq(entity, top_seq)
         have = {a["answer"] for a in answers}
-        cands = [e for e in full if e not in have and e != entity]
+        # 同样剔除仅由自环路径（中途回到主题实体）得到的答案，避免把 E 自身的属性当作补充答案
+        simple = self._reachable_without_revisit(entity, list(top_seq))
+        cands = [e for e in full if e not in have and e != entity and e in simple]
         if not cands:
             return
         cands.sort(key=lambda e: (-kg.type_match(e, qtype), -kg.degrees.get(e, 0), e))

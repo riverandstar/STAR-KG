@@ -191,8 +191,8 @@ def record():
         page.wait_for_timeout(240)
         conf_txt = page.locator("#conf-num").inner_text().strip()  # 动态读取页面显示的校准置信度，保证字幕/旁白与画面一致
         top_txt = page.locator("#top-answer").inner_text().strip()
-        mark("result", "答案 · 证据 · 推理轨迹", f"Top-1 答案 {top_txt}，校准置信度 {conf_txt}，四条可溯源证据路径；右侧为语义先验、GA 适应度与 MCTS 统计",
-             f"推理完成：首选答案 {top_txt}，置信度 {conf_txt}，给出四条可溯源证据路径。右侧是语义先验、遗传算法与树搜索统计。")
+        mark("result", "答案 · 证据 · 推理轨迹", f"Top-1 答案 {top_txt}，校准置信度 {conf_txt}，可溯源证据路径；右侧为语义先验、GA 适应度与 MCTS 统计",
+             f"推理完成：首选答案 {top_txt}，置信度 {conf_txt}，并给出可溯源的证据路径。右侧是语义先验、遗传算法与树搜索统计。")
         scroll_to(tops["result"] + 6, 700)
         page.wait_for_timeout(5000)
         scroll_to(tops["result"] + 112, 850)

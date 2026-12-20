@@ -263,7 +263,7 @@
         <div class="step glass"><span class="num">01</span><h3>大模型语义引导</h3><p>以问题模板为输入，获取 18 种可遍历关系（含反向）的语义先验，并按模板缓存，摊销调用成本。</p></div>
         <div class="step glass"><span class="num">02</span><h3>遗传算法进化</h3><p>在关系序列空间中进化候选路径模板，适应度由语义先验与 KG 执行支持度共同决定。</p></div>
         <div class="step glass"><span class="num">03</span><h3>MCTS / A* 混合搜索</h3><p>语义先验引导 PUCT 蒙特卡洛树搜索，并与同先验 A* 搜索、GA 精英序列候选融合，多路径一致性聚合答案。</p></div>
-        <div class="step glass"><span class="num">04</span><h3>检索锚定与校准</h3><p>对比检索锚定历史模板的关系序列并修正先验；逻辑回归校准置信度，低置信自动拒答，抑制“自信的幻觉”。</p></div>
+        <div class="step glass"><span class="num">04</span><h3>检索锚定与校准</h3><p>对比检索锚定历史模板的关系序列、过滤自环伪答案；逻辑回归校准置信度，低置信自动拒答，抑制“自信的幻觉”。</p></div>
       </div>
       <p class="about-foot">课程：2026 秋《人工智能》选修课 · 数学与信息学院（软件学院） · 黄检法 202425220106 · 指导教师：王美华 副教授</p>
     </section>
