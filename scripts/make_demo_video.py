@@ -1,160 +1,339 @@
 # -*- coding: utf-8 -*-
-"""由系统运行截图生成 1 分钟以内的演示视频 docs/demo.mp4（1280x720, 10fps）。
+"""STAR-KG 真实运行演示视频录制与合成（≤60s，1280x720，H.264 + AAC 中文旁白）。
 
-需要：pip install pillow imageio-ffmpeg
-截图来源：Edge 无头浏览器访问 http://127.0.0.1:8000 的真实页面（shot_final.png）。
+流程：
+  1) Playwright 驱动本机 Edge（headless）访问 http://127.0.0.1:8000/?splash=1，真实执行
+     “输入 3 跳问题 → 点击 3 跳 → 开始推理 → 滚动查看结果/子图/基准/校准 → 开源收尾”，
+     同时注入可见光标、点击涟漪与底部字幕条，录制成 webm；
+  2) 按各阶段实际时间戳用 edge-tts 生成中文旁白（自动调速以适配阶段时长）；
+  3) ffmpeg 将 webm 转 H.264，并与旁白轨混流为 docs/demo.mp4。
+
+运行前：先启动服务（python -m star_kg.server）。
+用法：python scripts/make_demo_video.py
 """
 from __future__ import annotations
 
+import array
+import asyncio
+import json
 import os
-import sys
-
-from PIL import Image, ImageDraw, ImageFont
+import re
+import shutil
+import subprocess
+import time
+import wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHOT = os.path.join(ROOT, "docs", "demo_shot_full.png")
-OUT = os.path.join(ROOT, "docs", "demo.mp4")
-W, H = 1280, 720
-FPS = 10
+DOCS = os.path.join(ROOT, "docs")
+TMP = os.path.join(DOCS, "_demo_tmp")
+OUT = os.path.join(DOCS, "demo.mp4")
+URL = os.environ.get("STARKG_DEMO_URL", "http://127.0.0.1:8000/?splash=1")
+VOICE = "zh-CN-YunxiNeural"
+QUESTION = "when did the movies starred by [The Lovely Bones] actors release"
 
-FONT_CN = r"C:\Windows\Fonts\msyh.ttc"
-FONT_BOLD = r"C:\Windows\Fonts\msyhbd.ttc"
+# ---------------------------------------------------------------------------
+# 注入页面的样式与脚本：光标、涟漪、字幕条、结尾卡片
+# ---------------------------------------------------------------------------
+CSS_OVERLAY = """
+#__cur{position:fixed;left:0;top:0;width:26px;height:26px;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity .25s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));will-change:transform}
+#__ripple{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #67e8f9;background:rgba(34,211,238,.18);z-index:2147483645;pointer-events:none;animation:__rip .55s ease-out forwards}
+@keyframes __rip{from{transform:scale(.35);opacity:.95}to{transform:scale(1.9);opacity:0}}
+#__cap{position:fixed;left:0;right:0;bottom:0;z-index:2147483640;pointer-events:none;opacity:0;transition:opacity .32s;background:linear-gradient(180deg,rgba(4,8,18,0) 0%,rgba(4,8,18,.86) 42%,rgba(4,8,18,.97) 100%);font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#fff;padding:34px 40px 18px 40px;display:flex;align-items:flex-end;gap:14px;box-sizing:border-box}
+#__cap.on{opacity:1}
+#__capStep{flex:0 0 auto;font:700 12px Consolas,monospace;letter-spacing:.12em;color:#04121a;background:linear-gradient(135deg,#67e8f9,#a78bfa);padding:4px 10px;border-radius:999px;margin-bottom:3px;white-space:nowrap}
+#__capTitle{font-size:20px;font-weight:700;letter-spacing:.02em;margin-bottom:3px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#__capText{font-size:13.5px;color:#a9b8ce;line-height:1.45;letter-spacing:.01em}
+#__capRight{margin-left:auto;font:12px Consolas,monospace;color:#64748b;margin-bottom:4px;white-space:nowrap}
+#__outro{position:fixed;inset:0;z-index:2147483641;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 25%,rgba(34,211,238,.16),transparent 55%),radial-gradient(ellipse at 72% 70%,rgba(139,92,246,.2),transparent 55%),rgba(6,10,19,.975);opacity:0;transition:opacity .55s ease;pointer-events:none;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#fff}
+#__outro.on{opacity:1}
+#__outro .o-in{text-align:center;transform:translateY(10px);transition:transform .6s ease}
+#__outro.on .o-in{transform:none}
+#__outro h1{font-size:74px;font-weight:800;letter-spacing:.04em;margin:0 0 8px;background:linear-gradient(100deg,#67e8f9,#a78bfa 55%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+#__outro .o-sub{font-size:20px;color:#e2e8f0;letter-spacing:.1em;margin-bottom:26px}
+#__outro .o-link{display:inline-block;font:600 22px Consolas,monospace;color:#67e8f9;padding:10px 24px;border:1px solid rgba(103,232,249,.4);border-radius:999px;background:rgba(34,211,238,.08)}
+#__outro .o-foot{margin-top:26px;font-size:14px;color:#7c8ca5;letter-spacing:.06em}
+#__outro .o-tags{margin-top:14px;font-size:13px;color:#94a3b8;letter-spacing:.14em}
+"""
 
-
-def font(size, bold=False):
-    try:
-        return ImageFont.truetype(FONT_BOLD if bold else FONT_CN, size)
-    except Exception:
-        return ImageFont.load_default()
-
-
-def lerp(a, b, t):
-    return a + (b - a) * t
-
-
-def ease(t):
-    return t * t * (3 - 2 * t)
-
-
-def title_card(t):
-    """t in [0,1]"""
-    img = Image.new("RGB", (W, H), (7, 11, 20))
-    d = ImageDraw.Draw(img, "RGBA")
-    # 渐变光晕
-    for y in range(0, H, 4):
-        for x in range(0, W, 4):
-            pass
-    # 用简单径向色块近似背景光晕
-    import math
-
-    px = img.load()
-    for yy in range(0, H, 2):
-        for xx in range(0, W, 2):
-            dx1, dy1 = (xx - 220) / 520, (yy - 120) / 420
-            dx2, dy2 = (xx - 1050) / 560, (yy - 320) / 460
-            g1 = max(0.0, 1 - (dx1 * dx1 + dy1 * dy1)) * 0.55
-            g2 = max(0.0, 1 - (dx2 * dx2 + dy2 * dy2)) * 0.5
-            r = int(7 + 20 * g1 + 55 * g2)
-            g = int(11 + 110 * g1 + 40 * g2)
-            b = int(20 + 120 * g1 + 130 * g2)
-            for dy in range(2):
-                for dx in range(2):
-                    if yy + dy < H and xx + dx < W:
-                        px[xx + dx, yy + dy] = (min(r, 30), min(g, 80), min(b, 140))
-    d = ImageDraw.Draw(img, "RGBA")
-    # 网格线
-    for gx in range(0, W, 56):
-        d.line([(gx, 0), (gx, H)], fill=(148, 163, 184, 14), width=1)
-    for gy in range(0, H, 56):
-        d.line([(0, gy), (W, gy)], fill=(148, 163, 184, 14), width=1)
-    alpha = int(255 * min(1.0, t * 2.5))
-    d.text((90, 190), "STAR-KG", font=font(92, True), fill=(103, 232, 249, alpha))
-    d.text((94, 306), "知识图谱多跳推理系统 · 项目运行演示", font=font(40, True), fill=(232, 238, 248, alpha))
-    d.text((94, 380), "搜索 Search  ·  进化 evoluTion  ·  检索 Retrieval  ·  校准 cAlibration", font=font(24), fill=(147, 164, 189, alpha))
-    d.text((94, 470), "融合 A*/MCTS 启发式搜索、遗传算法与大模型语义引导", font=font(26), fill=(203, 213, 225, alpha))
-    d.text((94, 520), "对比式检索增强  ·  8 维特征逻辑回归校准  ·  低置信拒答", font=font(26), fill=(203, 213, 225, alpha))
-    d.text((94, 630), "2026 秋《人工智能》选修课  ·  黄检法 202425220106  ·  指导教师：王美华 副教授", font=font(20), fill=(100, 116, 139, alpha))
-    d.text((W - 300, 630), "github.com/riverandstar/STAR-KG", font=font(20), fill=(103, 232, 249, alpha))
-    return img
-
-
-def caption_bar(img, idx, total, title, desc):
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    # 底部渐变遮罩
-    for y in range(H - 150, H):
-        a = int(210 * ((y - (H - 150)) / 150) ** 0.8)
-        d.line([(0, y), (W, y)], fill=(4, 8, 16, a))
-    # 顶部进度条
-    d.rectangle([0, 0, W, 4], fill=(15, 23, 42, 220))
-    d.rectangle([0, 0, int(W * (idx + 0.5) / total), 4], fill=(34, 211, 238, 255))
-    d.text((36, H - 96), title, font=font(30, True), fill=(255, 255, 255, 255))
-    d.text((36, H - 52), desc, font=font(20), fill=(203, 213, 225, 230))
-    d.text((W - 250, H - 52), f"{idx + 1} / {total}  ·  STAR-KG", font=font(18), fill=(148, 163, 184, 230))
-    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+JS_OVERLAY = r"""
+() => {
+  if (window.__demoReady) return;
+  window.__demoReady = true;
+  const style = document.createElement('style'); style.textContent = __CSS__; document.head.appendChild(style);
+  const cur = document.createElement('div'); cur.id='__cur';
+  cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 2 L5 20.2 L10.3 15.7 L13.6 22.2 L16.4 20.9 L13.1 14.5 L19.6 14.2 Z" fill="#ffffff" stroke="#0b1220" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  document.body.appendChild(cur);
+  document.addEventListener('mousemove', e => { cur.style.transform = `translate(${e.clientX-4}px, ${e.clientY-2}px)`; }, true);
+  document.addEventListener('mousedown', e => {
+    const r=document.createElement('div'); r.id='__ripple'; r.style.left=e.clientX+'px'; r.style.top=e.clientY+'px'; document.body.appendChild(r); setTimeout(()=>r.remove(), 600);
+  }, true);
+  const cap = document.createElement('div'); cap.id='__cap';
+  cap.innerHTML = '<span id="__capStep"></span><div><div id="__capTitle"></div><div id="__capText"></div></div><span id="__capRight">STAR-KG · LIVE DEMO</span>';
+  document.body.appendChild(cap);
+  window.__cursor = (on) => { cur.style.opacity = on ? '1' : '0'; };
+  window.__cap = (step, total, title, text) => {
+    cap.classList.add('on');
+    document.getElementById('__capStep').textContent = step + ' / ' + total;
+    document.getElementById('__capTitle').textContent = title;
+    document.getElementById('__capText').textContent = text;
+  };
+  window.__capOff = () => cap.classList.remove('on');
+  window.__smooth = (y, dur) => new Promise(res => {
+    const s = window.scrollY, t = Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight)), st = performance.now();
+    const f = (now) => { const p = Math.min(1, (now - st) / dur); const e = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2, 3)/2; window.scrollTo(0, s + (t - s) * e); if (p < 1) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+  window.__outro = () => {
+    if (document.getElementById('__outro')) { document.getElementById('__outro').classList.add('on'); return; }
+    const o = document.createElement('div'); o.id = '__outro';
+    o.innerHTML = `<div class="o-in"><h1>STAR-KG</h1><div class="o-sub">搜索 · 进化 · 检索 · 校准，协同闭环</div><div class="o-link">github.com/riverandstar/STAR-KG</div><div class="o-tags">SEARCH · EVOLUTION · RETRIEVAL · CALIBRATION</div><div class="o-foot">2026 秋《人工智能》期末课程论文 · 黄检法 202425220106 · 指导教师：王美华 副教授</div></div>`;
+    document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
+  };
+}
+""".replace("__CSS__", json.dumps(CSS_OVERLAY))
 
 
-def slide_frame(src, crop_y, t, zoom_in=True):
-    """从整页截图中截取 810 高窗口并做缓慢推拉。"""
-    base = src.crop((0, crop_y, 1440, crop_y + 810)).resize((W, H), Image.LANCZOS)
-    z = 1.0 + 0.045 * ease(t if zoom_in else 1 - t)
-    cw, ch = int(W / z), int(H / z)
-    # 聚焦中心随 t 轻微移动
-    cx = int(W / 2 + 30 * (t - 0.5) * (1 if zoom_in else -1))
-    cy = int(H / 2 + 12 * (t - 0.5))
-    x0 = max(0, min(W - cw, cx - cw // 2))
-    y0 = max(0, min(H - ch, cy - ch // 2))
-    return base.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS)
+def ffmpeg() -> str:
+    import imageio_ffmpeg
+
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def run(cmd):
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+# ---------------------------------------------------------------------------
+# 录制
+# ---------------------------------------------------------------------------
+def record():
+    from playwright.sync_api import sync_playwright
+
+    if os.path.isdir(TMP):
+        shutil.rmtree(TMP, ignore_errors=True)
+    os.makedirs(os.path.join(TMP, "rec"), exist_ok=True)
+    phases = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="msedge", headless=True, args=["--hide-scrollbars", "--disable-gpu", "--force-device-scale-factor=1"])
+        ctx = browser.new_context(
+            viewport={"width": 1280, "height": 720},
+            device_scale_factor=1,
+            record_video_dir=os.path.join(TMP, "rec"),
+            record_video_size={"width": 1280, "height": 720},
+        )
+        t0 = time.time()
+        page = ctx.new_page()
+        page.goto(URL, wait_until="domcontentloaded")
+        page.wait_for_timeout(350)
+        page.evaluate(JS_OVERLAY)
+
+        def now():
+            return round(time.time() - t0, 2)
+
+        def move_to(x, y, dur=0.65):
+            steps = max(8, int(dur * 30))
+            sx, sy = page.evaluate("() => window.__mouse || [920, 430]")
+            for i in range(steps + 1):
+                p = i / steps
+                e = p * p * (3 - 2 * p)
+                nx, ny = sx + (x - sx) * e, sy + (y - sy) * e
+                page.mouse.move(nx, ny)
+                page.evaluate("([x,y]) => { window.__mouse = [x,y]; }", [nx, ny])
+                page.wait_for_timeout(int(dur * 1000 / steps))
+
+        def click_at(x, y, dwell=140):
+            move_to(x, y, 0.55)
+            page.wait_for_timeout(160)
+            page.mouse.down()
+            page.wait_for_timeout(70)
+            page.mouse.up()
+            page.wait_for_timeout(dwell)
+
+        def scroll_to(y, dur=1100):
+            page.evaluate("([y,d]) => window.__smooth(y, d)", [float(y), float(dur)])
+            page.wait_for_timeout(dur + 130)
+
+        def mark(name, title, desc, narr):
+            phases.append({"name": name, "t": now(), "title": title, "desc": desc, "narr": narr})
+            page.evaluate("([s,n,t,d]) => window.__cap(s,n,t,d)", [str(len(phases) - 1), "7", title, desc])
+
+        # ---------- 0. 片头（页面自带 splash，约 2.5s 淡出） ----------
+        phases.append({"name": "intro", "t": 0.0, "title": "", "desc": "", "narr": "STAR-KG，运行演示。"})
+
+        # ---------- 1. 输入问题 ----------
+        page.wait_for_timeout(1550)
+        page.evaluate("() => window.__cursor(true)")
+        page.wait_for_timeout(300)
+        mark("type", "输入问题", "输入一个 3 跳自然语言问题，系统自动识别主题实体并设置跳数",
+             "第一步，输入一个三跳问题，系统会自动识别实体并设置跳数。")
+        ta = page.locator("#question-input").bounding_box()
+        click_at(ta["x"] + ta["width"] * 0.35, ta["y"] + ta["height"] * 0.45, 160)
+        page.keyboard.type(QUESTION, delay=24)
+        page.wait_for_timeout(260)
+        box = page.locator('#hop-seg .seg[data-hop="3"]').bounding_box()
+        click_at(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, 220)
+
+        # ---------- 2. 开始推理 ----------
+        rb = page.locator("#run-btn").bounding_box()
+        mark("run", "开始推理", "实体链接 → 语义先验 → 遗传进化 → MCTS/A* 混合搜索 → 特征校准",
+             "点击开始推理。")
+        click_at(rb["x"] + rb["width"] / 2, rb["y"] + rb["height"] / 2, 80)
+        page.wait_for_selector("#result:not(.hidden)", timeout=30000)
+        page.wait_for_timeout(1300)  # 等待自动滚动到结果 + 置信度环动画
+
+        # ---------- 3. 结果：答案/证据/轨迹 ----------
+        tops = page.evaluate("""() => {
+          const q=s=>document.querySelector(s); const top=el=>el?el.getBoundingClientRect().top+window.scrollY:0;
+          return {result:top(q('#result')), graph:top(q('.graph-card')), bench:top(q('#benchmark')), calib:top(q('.bench-grid.two')), about:top(q('#about'))};
+        }""")
+        page.evaluate("() => window.__capOff()")
+        page.wait_for_timeout(240)
+        mark("result", "答案 · 证据 · 推理轨迹", "Top-1 答案 2009，校准置信度 64.8%，四条可溯源证据路径；右侧为语义先验、GA 适应度与 MCTS 统计",
+             "推理完成：首选答案 2009，置信度 64.8%，给出四条可溯源证据路径。右侧是语义先验、遗传算法与树搜索统计。")
+        scroll_to(tops["result"] + 6, 700)
+        page.wait_for_timeout(5000)
+        scroll_to(tops["result"] + 112, 850)
+        page.wait_for_timeout(2200)
+
+        # ---------- 4. 推理子图 + 检索证据 ----------
+        mark("graph", "推理子图与对比检索", "按跳数分层的实体关系子图；近邻历史模板与对比支持度修正先验",
+             "下方是按跳数分层的推理子图，以及对比检索的历史模板与对比支持度证据。")
+        scroll_to(tops["graph"] - 80, 1200)
+        page.wait_for_timeout(4700)
+        scroll_to(tops["graph"] + 86, 900)
+        page.wait_for_timeout(1500)
+
+        # ---------- 5. 基准实验结果 ----------
+        mark("bench", "基准实验结果", "MetaQA 450 道可答题 × 11 种方法：STAR-KG 平均 Hits@1 0.891 / F1 0.958，全部最高",
+             "在 MetaQA 上，STAR-KG 平均 Hits@1 为 0.891，F1 为 0.958，均为全部方法最高。")
+        scroll_to(tops["bench"] - 72, 1100)
+        page.wait_for_timeout(5100)
+
+        # ---------- 6. 校准 / 拒答 / 鲁棒性 ----------
+        mark("calib", "校准 · 拒答 · 鲁棒性", "80% 覆盖率下选择性准确率 94.4%，AURC 0.035；先验噪声下仍为全部方法最佳",
+             "校准把百分之八十覆盖率下的选择性准确率提升到百分之九十四点四，先验噪声下仍最佳。")
+        scroll_to(tops["calib"] - 74, 950)
+        page.wait_for_timeout(5100)
+
+        # ---------- 7. 开源收尾 ----------
+        mark("outro", "开源与一键复现", "代码 / 数据 / 论文 / 一键脚本：github.com/riverandstar/STAR-KG",
+             "代码、论文与数据已在 GitHub 开源。")
+        scroll_to(tops["about"] - 70, 900)
+        page.wait_for_timeout(850)
+        page.evaluate("() => { window.__capOff(); window.__outro(); }")
+        page.wait_for_timeout(3200)
+        t_end = now()
+        ctx.close()
+        browser.close()
+
+    rec_dir = os.path.join(TMP, "rec")
+    webms = [os.path.join(rec_dir, f) for f in os.listdir(rec_dir) if f.endswith(".webm")]
+    if not webms:
+        raise RuntimeError("no recorded webm found")
+    webm = max(webms, key=os.path.getmtime)
+    print(json.dumps({"t_end": t_end, "phases": [(p["name"], p["t"]) for p in phases]}, ensure_ascii=False))
+    return {"phases": phases, "t_end": t_end, "webm": webm}
+
+
+# ---------------------------------------------------------------------------
+# 旁白合成与混音
+# ---------------------------------------------------------------------------
+def wav_duration(path):
+    with wave.open(path, "rb") as w:
+        return w.getnframes() / w.getframerate()
+
+
+async def _synth(text, rate, mp3_path):
+    import edge_tts
+
+    await edge_tts.Communicate(text, VOICE, rate=f"+{rate}%").save(mp3_path)
+
+
+def synth_fit(text, max_dur, base_rate, idx, ff):
+    mp3 = os.path.join(TMP, f"n{idx}.mp3")
+    wav = os.path.join(TMP, f"n{idx}.wav")
+    rate = base_rate
+    dur = 0.0
+    for _ in range(7):
+        asyncio.run(_synth(text, rate, mp3))
+        run([ff, "-y", "-i", mp3, "-ac", "1", "-ar", "44100", wav])
+        dur = wav_duration(wav)
+        if dur <= max_dur:
+            return wav, dur, rate
+        rate += 10
+    return wav, dur, rate
+
+
+def build_audio(meta, total_dur, trim=0.0):
+    ff = ffmpeg()
+    phases = meta["phases"]
+    sr = 44100
+    total = int((total_dur + 0.3) * sr)
+    buf = [0.0] * total
+    info = []
+    t_end = meta["t_end"] - trim
+    for i, ph in enumerate(phases):
+        pt = max(0.0, ph["t"] - trim)
+        nxt = (phases[i + 1]["t"] - trim) if i + 1 < len(phases) else t_end
+        gap = max(1.2, nxt - pt)
+        start = 0.18 if i == 0 else pt + 0.12
+        max_dur = (gap - 0.15) if i == 0 else (gap - 0.12)
+        wav, dur, rate = synth_fit(ph["narr"], max_dur, 6 if i == 0 else 8, i, ff)
+        with wave.open(wav, "rb") as w:
+            data = array.array("h")
+            data.frombytes(w.readframes(w.getnframes()))
+        off = int(start * sr)
+        for j, v in enumerate(data):
+            k = off + j
+            if k >= total:
+                break
+            buf[k] += float(v)
+        info.append({"name": ph["name"], "start": round(start, 2), "dur": round(dur, 2), "rate": rate, "gap": round(gap, 2)})
+    mx = max(1.0, max(abs(x) for x in buf))
+    scale = 0.92 * 32767 / mx if mx > 32767 else 1.0
+    out = array.array("h", [int(max(-32768, min(32767, x * scale))) for x in buf])
+    path = os.path.join(TMP, "narration.wav")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(out.tobytes())
+    for x in info:
+        print(f"  narr {x['name']:7s} start={x['start']:5.2f}s dur={x['dur']:4.2f}s gap={x['gap']:4.2f}s rate=+{x['rate']}%")
+    return path
+
+
+def mux(webm, wav, total_dur, out, trim=0.0):
+    ff = ffmpeg()
+    run([
+        ff, "-y", "-ss", f"{trim:.3f}", "-i", webm, "-i", wav,
+        "-filter_complex", "[0:v]fps=25,scale=1280:720[v];[1:a]aresample=44100[a]",
+        "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out,
+    ])
+
+
+def probe_duration(path):
+    ff = ffmpeg()
+    p = subprocess.run([ff, "-hide_banner", "-i", path], capture_output=True, text=True, encoding="utf-8", errors="ignore")
+    m = re.search(r"Duration: (\d+):(\d+):(\d+\.\d+)", p.stderr or "")
+    if not m:
+        return 0.0
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
 
 
 def main():
-    import imageio_ffmpeg
-
-    shot = os.path.join(ROOT, "docs", "figures_work", "demo_full.png")
-    if not os.path.exists(shot):
-        shot = SHOT
-    if not os.path.exists(shot):
-        print("missing screenshot:", shot)
-        sys.exit(1)
-    src = Image.open(shot).convert("RGB")
-    if src.size != (1440, 3300):
-        src = src.resize((1440, 3300), Image.LANCZOS)
-
-    slides = [
-        (0, "01  向系统提问", "自然语言问题 + 自动跳数选择 · 示例与 STAR-KG / Beam / A* / MCTS / GA 方法切换"),
-        (255, "02  答案 · 证据 · 推理轨迹", "Top-1 答案与校准置信度环 · 8 维特征条 · 可溯源证据路径 · 语义先验 / GA / MCTS 统计"),
-        (950, "03  推理子图与对比检索", "按跳数分层的实体关系子图 · 近邻模板与对比支持度修正先验"),
-        (1690, "04  基准实验结果", "450 道可答题 × 11 种方法 · Hits@1 / F1 / Seq-Hit / 节点开销（真实运行结果）"),
-        (2230, "05  校准、拒答与鲁棒性", "ECE / Brier / AURC · 选择性准确率 · 无答案拒答率 · 先验噪声鲁棒性"),
-    ]
-    durations = [3.0] + [8.0] * len(slides)
-    fps = FPS
-    total_frames = int(sum(durations) * fps)
-    print("total frames", total_frames, "duration %.1fs" % sum(durations))
-
-    writer = imageio_ffmpeg.write_frames(OUT, (W, H), fps=fps, codec="libx264", bitrate="1400k", output_params=["-pix_fmt", "yuv420p", "-movflags", "+faststart"])
-    writer.send(None)
-    frame_idx = 0
-    t_title = durations[0]
-    n_title = int(t_title * fps)
-    for i in range(n_title):
-        writer.send(title_card(i / max(1, n_title - 1)).tobytes())
-        frame_idx += 1
-    for si, (cy, title, desc) in enumerate(slides):
-        n = int(durations[si + 1] * fps)
-        for i in range(n):
-            t = i / max(1, n - 1)
-            frame = slide_frame(src, cy, t, zoom_in=(si % 2 == 0))
-            if i < 4 and si > 0:
-                # 与上一帧做简单淡入
-                prev = slide_frame(src, slides[si - 1][0], 1.0, zoom_in=((si - 1) % 2 == 0))
-                a = i / 4.0
-                frame = Image.blend(prev, frame, a)
-            frame = caption_bar(frame, si, len(slides), title, desc)
-            writer.send(frame.tobytes())
-            frame_idx += 1
-    writer.close()
-    print("saved", OUT, "size %.1f MB" % (os.path.getsize(OUT) / 1e6))
+    meta = record()
+    rec_dur = probe_duration(meta["webm"])
+    trim = 0.36  # 去掉导航初期尚未渲染的空白帧
+    total = min(59.0, max(rec_dur - trim, meta["t_end"] - trim))
+    print(f"recorded duration {rec_dur:.2f}s, timeline end {meta['t_end']:.2f}s, trim {trim:.2f}s, using {total:.2f}s")
+    wav = build_audio(meta, total, trim=trim)
+    mux(meta["webm"], wav, total, OUT, trim=trim)
+    print("saved", OUT, "%.2f MB" % (os.path.getsize(OUT) / 1e6), "duration %.2fs" % probe_duration(OUT))
+    shutil.rmtree(TMP, ignore_errors=True)
 
 
 if __name__ == "__main__":

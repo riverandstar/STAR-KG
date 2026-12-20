@@ -7,6 +7,23 @@
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
+  <div id="splash" class="splash hidden" aria-hidden="true">
+    <div class="splash-inner">
+      <div class="splash-mark">
+        <svg viewBox="0 0 40 40" width="72" height="72" aria-hidden="true">
+          <circle cx="20" cy="20" r="17" fill="none" stroke="url(#sg1)" stroke-width="1.2" opacity=".6"/>
+          <circle cx="20" cy="6" r="3" fill="#22d3ee"/><circle cx="33" cy="27" r="3" fill="#a78bfa"/><circle cx="7" cy="27" r="3" fill="#34d399"/><circle cx="20" cy="20" r="3.6" fill="#fbbf24"/>
+          <path d="M20 6 L20 20 M33 27 L20 20 M7 27 L20 20" stroke="#94a3b8" stroke-width="1.1" opacity=".7"/>
+          <defs><linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="splash-kicker">2026 秋《人工智能》课程论文 · 系统演示</div>
+      <h1 class="splash-title">STAR-KG</h1>
+      <p class="splash-sub">知识图谱多跳推理系统 · 运行演示</p>
+      <div class="splash-tags"><span>搜索 Search</span><i></i><span>进化 evoluTion</span><i></i><span>检索 Retrieval</span><i></i><span>校准 cAlibration</span></div>
+    </div>
+  </div>
+
   <div class="bg-grid"></div>
   <div class="bg-glow glow-a"></div>
   <div class="bg-glow glow-b"></div>
@@ -245,8 +262,8 @@
       <div class="pipeline">
         <div class="step glass"><span class="num">01</span><h3>大模型语义引导</h3><p>以问题模板为输入，获取 18 种可遍历关系（含反向）的语义先验，并按模板缓存，摊销调用成本。</p></div>
         <div class="step glass"><span class="num">02</span><h3>遗传算法进化</h3><p>在关系序列空间中进化候选路径模板，适应度由语义先验与 KG 执行支持度共同决定。</p></div>
-        <div class="step glass"><span class="num">03</span><h3>精英引导 MCTS</h3><p>以 GA 精英序列与语义先验共同塑形 PUCT，在实体图上做路径级搜索并用多路径一致性聚合答案。</p></div>
-        <div class="step glass"><span class="num">04</span><h3>对比检索与校准</h3><p>对比式检索历史模板证据修正先验；逻辑回归校准输出置信度，低置信自动拒答，抑制“自信的幻觉”。</p></div>
+        <div class="step glass"><span class="num">03</span><h3>MCTS / A* 混合搜索</h3><p>语义先验引导 PUCT 蒙特卡洛树搜索，并与同先验 A* 搜索、GA 精英序列候选融合，多路径一致性聚合答案。</p></div>
+        <div class="step glass"><span class="num">04</span><h3>检索锚定与校准</h3><p>对比检索锚定历史模板的关系序列并修正先验；逻辑回归校准置信度，低置信自动拒答，抑制“自信的幻觉”。</p></div>
       </div>
       <p class="about-foot">课程：2026 秋《人工智能》选修课 · 数学与信息学院（软件学院） · 黄检法 202425220106 · 指导教师：王美华 副教授</p>
     </section>

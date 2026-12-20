@@ -7,3 +7,11 @@ tmpedge/
 logs_*.txt
 *.tmp
 .pytest_cache/
+docs/_demo_tmp/
+docs/rec_test/
+docs/narration/
+docs/rec_video/
+docs/_demo_tmp/
+docs/rec_test/
+docs/narration/
+docs/rec_video/

@@ -38,8 +38,7 @@ STAR-KG/
 │   ├── run_robustness.py       # 先验噪声鲁棒性实验
 │   ├── summarize_calibration.py# 校准指标汇总
 │   ├── make_figures.py         # 论文图表生成
-│   ├── make_demo_video.py      # 由运行截图合成演示视频画面
-│   └── add_narration.py        # 生成中文旁白并混音（edge-tts）
+│   └── make_demo_video.py      # Playwright 真实操作录屏 + 字幕 + edge-tts 旁白 → docs/demo.mp4
 ├── results/                    # 指标 JSON、校准器、论文图表
 ├── docs/                       # 课程论文（docx / pdf）与架构图
 ├── requirements.txt
@@ -129,7 +128,19 @@ python scripts/build_llm_priors.py \
 
 * 前端：`static/index.html`，支持方法切换、跳数自动推断、答案置信度环、证据路径、推理子图、GA 适应度曲线、MCTS 访问统计与对比检索证据展示。
 * 后端：`star_kg/server.py`（FastAPI），提供 `/api/query`、`/api/meta`、`/api/examples`、`/api/benchmark`。
-* 演示视频：见仓库 `docs/demo.mp4`（43 秒，1280×720，含中文旁白，由系统真实运行截图合成，展示一次 3 跳查询的完整推理、校准与基准结果）。
+* 演示视频：见仓库 `docs/demo.mp4`（55 秒，1280×720，H.264 + AAC）。由 Playwright 驱动真实浏览器操作录制：片头 → 输入 3 跳问题 → 点击推理 → 查看答案/证据/推理轨迹 → 推理子图与检索证据 → 基准结果 → 校准与鲁棒性 → 开源收尾，带可见光标、底部字幕与中文旁白。
+
+### 重新录制演示视频（可选）
+
+```bash
+# 1) 启动服务（另开一个终端）
+python -m star_kg.server
+# 2) 安装录制依赖（使用本机已安装的 Edge，无需额外下载浏览器；首次需装 Playwright 自带 ffmpeg）
+pip install imageio-ffmpeg edge-tts playwright
+python -m playwright install ffmpeg
+# 3) 录制 + 旁白 + 混流（约 2 分钟）
+python scripts/make_demo_video.py
+```
 
 ## 5. 课程论文
 

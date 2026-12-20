@@ -21,6 +21,16 @@
   // ------------------------------------------------------------------ init
   async function init() {
     bindEvents();
+    // 演示模式：?splash=1 时先显示 2.6 秒品牌片头再淡出（录屏演示用）
+    const urlParams = new URLSearchParams(location.search);
+    if (urlParams.get("splash")) {
+      const sp = $("#splash");
+      if (sp) {
+        sp.classList.remove("hidden");
+        setTimeout(() => sp.classList.add("fade"), 2500);
+        setTimeout(() => sp.classList.add("hidden"), 3150);
+      }
+    }
     try {
       const [meta, ex] = await Promise.all([fetch("/api/meta").then((r) => r.json()), fetch("/api/examples").then((r) => r.json())]);
       state.meta = meta;

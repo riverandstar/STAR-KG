@@ -266,3 +266,16 @@ code { font-family: Consolas, "Cascadia Code", monospace; font-size: 0.88em; bac
   .answer-main { flex-direction: column; align-items: flex-start; }
   .feature-bars { grid-template-columns: 1fr; }
 }
+
+/* ---------------- splash (仅 ?splash=1 演示模式显示) ---------------- */
+.splash { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 30% 20%, rgba(34,211,238,.16), transparent 55%), radial-gradient(ellipse at 75% 70%, rgba(139,92,246,.18), transparent 55%), #070b14; opacity: 1; transition: opacity .55s ease, visibility .55s ease; }
+.splash.hidden { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; }
+.splash.fade { opacity: 0; visibility: hidden; }
+.splash-inner { text-align: center; padding: 0 24px; transform: translateY(0); animation: splashIn .8s cubic-bezier(.22,.8,.3,1) both; }
+@keyframes splashIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.splash-mark { margin-bottom: 18px; filter: drop-shadow(0 0 18px rgba(34,211,238,.35)); }
+.splash-kicker { font-size: .78rem; letter-spacing: .22em; color: #67e8f9; text-transform: uppercase; margin-bottom: 14px; }
+.splash-title { font-size: clamp(3rem, 8vw, 5.2rem); font-weight: 800; letter-spacing: .04em; line-height: 1.05; margin: 0 0 10px; background: linear-gradient(100deg, #67e8f9 0%, #a78bfa 55%, #f0abfc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.splash-sub { font-size: clamp(1rem, 2vw, 1.35rem); color: #e2e8f0; letter-spacing: .08em; margin: 0 0 26px; }
+.splash-tags { display: inline-flex; align-items: center; gap: 14px; font-size: .8rem; color: #93a4bd; letter-spacing: .04em; padding: 8px 18px; border: 1px solid rgba(148,163,184,.22); border-radius: 999px; background: rgba(15,23,42,.55); }
+.splash-tags i { width: 4px; height: 4px; border-radius: 50%; background: #475569; display: inline-block; }
