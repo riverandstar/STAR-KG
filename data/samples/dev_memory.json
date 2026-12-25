@@ -8053,28 +8053,28 @@
   "seq": [
    "directed_by",
    "directed_by^-1",
-   "directed_by"
+   "written_by"
   ],
   "all_seqs": [
    [
     "directed_by",
     "directed_by^-1",
-    "directed_by"
+    "written_by"
+   ],
+   [
+    "directed_by",
+    "written_by^-1",
+    "written_by"
    ],
    [
     "directed_by",
     "directed_by^-1",
-    "written_by"
-   ],
-   [
-    "directed_by",
-    "written_by^-1",
     "directed_by"
    ],
    [
     "directed_by",
     "written_by^-1",
-    "written_by"
+    "directed_by"
    ],
    [
     "written_by",
@@ -9971,7 +9971,7 @@
    ]
   ],
   "seq_counts": [
-   4
+   5
   ],
   "qtype": "person",
   "example": "who wrote films that share actors with the film [The Evil of Frankenstein]",

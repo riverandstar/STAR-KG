@@ -65,9 +65,25 @@ def main():
         def lex_score(seq):
             return sum(_math.log(max(lex.get(r, 1e-4), 1e-4)) for r in seq) / len(seq)
 
+        # 回答关系提示：当问题以 who wrote / who directed / who starred 开头时，最终一步关系应返回
+        # 对应的人物关系（written_by / directed_by / starred_actors），给满足者 0.35 的小幅加分以打破词面平票
+        import re as _re
+
+        def response_hint(t):
+            t = t.strip().lower()
+            if _re.match(r"^who (wrote|writes)\b", t):
+                return "written_by"
+            if _re.match(r"^who (directed|directs)\b", t):
+                return "directed_by"
+            if _re.match(r"^who (starred|stars|acted|acts|appeared|appears)\b", t):
+                return "starred_actors"
+            return None
+
+        hint = response_hint(tmpl)
         scored = []
         for seq, c in cnt.items():
-            scored.append((c + 2.0 * lex_score(seq), c, seq))
+            bonus = 0.35 if (hint and seq[-1] == hint) else 0.0
+            scored.append((c + 2.0 * lex_score(seq) + bonus, c, seq))
         scored.sort(key=lambda x: -x[0])
         best_score = scored[0][0]
         ranked, counts = [], []

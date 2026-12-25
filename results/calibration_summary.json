@@ -76,23 +76,23 @@
    "label": "STAR-KG（完整）",
    "n_test": 450,
    "n_unanswerable": 120,
-   "ece": 0.00201,
-   "brier": 0.01088,
-   "aurc": 0.01171,
-   "sel_acc_80": 0.99167,
-   "threshold_80": 0.9865,
-   "coverage": 0.9689,
-   "abstain_unans": 0.7583
+   "ece": 0.00225,
+   "brier": 0.00867,
+   "aurc": 0.00919,
+   "sel_acc_80": 0.99444,
+   "threshold_80": 0.9924,
+   "coverage": 0.9711,
+   "abstain_unans": 0.8333
   },
   "star_no_ga": {
    "label": "STAR-KG w/o GA",
    "n_test": 450,
    "n_unanswerable": 120,
-   "ece": 0.00199,
-   "brier": 0.01088,
-   "aurc": 0.01304,
-   "sel_acc_80": 0.99167,
-   "threshold_80": 0.9868,
+   "ece": 0.00224,
+   "brier": 0.00867,
+   "aurc": 0.0096,
+   "sel_acc_80": 0.99444,
+   "threshold_80": 0.9925,
    "coverage": 1.0,
    "abstain_unans": 0.0
   },
@@ -100,11 +100,11 @@
    "label": "STAR-KG w/o LLM",
    "n_test": 450,
    "n_unanswerable": 120,
-   "ece": 0.00194,
-   "brier": 0.0109,
-   "aurc": 0.01269,
-   "sel_acc_80": 0.99167,
-   "threshold_80": 0.9865,
+   "ece": 0.0021,
+   "brier": 0.00871,
+   "aurc": 0.01228,
+   "sel_acc_80": 0.99444,
+   "threshold_80": 0.9919,
    "coverage": 1.0,
    "abstain_unans": 0.0
   },
@@ -124,10 +124,10 @@
    "label": "STAR-KG w/o Calibration",
    "n_test": 450,
    "n_unanswerable": 120,
-   "ece": 0.21721,
-   "brier": 0.09233,
-   "aurc": 0.01435,
-   "sel_acc_80": 0.99167,
+   "ece": 0.2195,
+   "brier": 0.09119,
+   "aurc": 0.01304,
+   "sel_acc_80": 0.99444,
    "threshold_80": 0.6746,
    "coverage": 1.0,
    "abstain_unans": 0.0
@@ -433,22 +433,22 @@
   ],
   "star": [
    {
-    "conf": 0.9909,
-    "acc": 0.9889,
+    "conf": 0.9934,
+    "acc": 0.9911,
     "n": 450
    }
   ],
   "star_no_ga": [
    {
-    "conf": 0.9909,
-    "acc": 0.9889,
+    "conf": 0.9934,
+    "acc": 0.9911,
     "n": 450
    }
   ],
   "star_no_llm": [
    {
-    "conf": 0.9908,
-    "acc": 0.9889,
+    "conf": 0.9932,
+    "acc": 0.9911,
     "n": 450
    }
   ],
@@ -521,8 +521,8 @@
     "n": 48
    },
    {
-    "conf": 0.7371,
-    "acc": 0.9904,
+    "conf": 0.7368,
+    "acc": 1.0,
     "n": 104
    },
    {

@@ -176,10 +176,12 @@ def benchmark():
     if os.path.exists(p):
         with open(p, "r", encoding="utf-8") as f:
             out["calibration"] = json.load(f)
-    p = os.path.join(RESULTS, "robustness.json")
-    if os.path.exists(p):
-        with open(p, "r", encoding="utf-8") as f:
-            out["robustness"] = json.load(f)
+    for key, fn in (("robustness", "robustness.json"), ("significance", "significance.json"),
+                    ("second_sample", "metrics_test2.json"), ("blind", "blind_memory.json")):
+        p = os.path.join(RESULTS, fn)
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f:
+                out[key] = json.load(f)
     return out
 
 

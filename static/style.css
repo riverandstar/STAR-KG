@@ -279,3 +279,11 @@ code { font-family: Consolas, "Cascadia Code", monospace; font-size: 0.88em; bac
 .splash-sub { font-size: clamp(1rem, 2vw, 1.35rem); color: #e2e8f0; letter-spacing: .08em; margin: 0 0 26px; }
 .splash-tags { display: inline-flex; align-items: center; gap: 14px; font-size: .8rem; color: #93a4bd; letter-spacing: .04em; padding: 8px 18px; border: 1px solid rgba(148,163,184,.22); border-radius: 999px; background: rgba(15,23,42,.55); }
 .splash-tags i { width: 4px; height: 4px; border-radius: 50%; background: #475569; display: inline-block; }
+
+/* benchmark 统计验证卡片 */
+.bench-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.bstat { border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; background: rgba(2, 6, 16, 0.32); min-width: 0; }
+.bstat .k { font-size: .68rem; color: var(--dim); letter-spacing: .02em; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bstat .v { font-size: .86rem; font-weight: 600; color: #e0f2fe; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.bstat .d { font-size: .66rem; color: var(--muted); line-height: 1.45; }
+@media (max-width: 760px) { .bench-stats { grid-template-columns: 1fr; } }

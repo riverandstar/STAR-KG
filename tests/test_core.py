@@ -26,6 +26,7 @@ def toy_kg() -> KG:
     kg.add("FilmB", "has_genre", "Comedy")
     kg.add("FilmC", "directed_by", "DirY")
     kg.add("FilmC", "starred_actors", "Act1")
+    kg.add("FilmC", "has_genre", "Action")
     kg.finalize()
     return kg
 
@@ -105,3 +106,75 @@ class TestSearch(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOptimizationModules(unittest.TestCase):
+    """覆盖后续迭代新增的机制：自环过滤、相似度门控、证据路径、校准器与统计检验。"""
+
+    def test_reachable_without_revisit(self):
+        from star_kg.pipeline import StarKG
+
+        sk = object.__new__(StarKG)
+        sk.kg = toy_kg()
+        simple = sk._reachable_without_revisit("FilmA", ["starred_actors", "starred_actors^-1", "has_genre"])
+        # FilmC 通过 Act1 -> FilmC -> Action 可达；FilmA 自身的 Drama 属于自环派生答案，应被排除
+        self.assertIn("Action", simple)
+        self.assertNotIn("Drama", simple)
+
+    def test_paths_for_seq_avoid_revisit(self):
+        from star_kg.pipeline import paths_for_seq
+
+        paths = paths_for_seq(toy_kg(), "FilmA", ["starred_actors", "starred_actors^-1", "has_genre"], "genre", avoid_revisit=True)
+        self.assertTrue(paths)
+        for _seq, ents, _sc in paths:
+            self.assertNotIn("FilmA", ents[1:-1])
+
+    def test_retrieval_similarity_gate(self):
+        import json as _json
+        import os as _os
+        import tempfile
+
+        from star_kg.retrieval import TemplateRetriever
+
+        mem = [
+            {"hop": 1, "template": "who directed the movie [e]", "seq": ["directed_by"], "all_seqs": [["directed_by"]],
+             "qtype": "person", "example": "who directed the movie [X]", "n_answers": 1},
+            {"hop": 1, "template": "what genre is the film [e]", "seq": ["has_genre"], "all_seqs": [["has_genre"]],
+             "qtype": "genre", "example": "what genre is the film [X]", "n_answers": 1},
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            p = _os.path.join(td, "mem.json")
+            with open(p, "w", encoding="utf-8") as f:
+                _json.dump(mem, f)
+            r = TemplateRetriever(p)
+            prior = {k: 1.0 / 18 for k in __import__("star_kg.kg", fromlist=["RELATIONS"]).RELATIONS}
+            adj, ev = r.adjust_prior("who directed the movie [e]", prior, min_sim=0.80)
+            self.assertIsNotNone(ev)
+            adj2, ev2 = r.adjust_prior("zzzz qqqq unrelated words [e]", prior, min_sim=0.80)
+            self.assertIsNone(ev2)
+            self.assertEqual(adj2, prior)
+
+    def test_calibrator_and_metrics(self):
+        import numpy as np
+
+        from star_kg.retrieval import LogisticCalibrator, ece_score, selective_accuracy
+
+        X = np.array([[2.0, 0.0]] * 40 + [[0.0, 2.0]] * 40)
+        y = np.array([1.0] * 40 + [0.0] * 40)
+        cal = LogisticCalibrator(l2=0.1).fit(X, y)
+        p = cal.predict(X)
+        self.assertGreater(p[:40].mean(), 0.8)
+        self.assertLess(p[40:].mean(), 0.2)
+        self.assertLessEqual(ece_score(p, y, 5), 0.05)
+        acc, _thr, _rec = selective_accuracy([0.9, 0.8, 0.1], [1, 0, 0], 2 / 3)
+        self.assertAlmostEqual(acc, 0.5)
+
+    def test_mcnemar_exact(self):
+        import sys as _sys
+
+        _sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import statistical_tests as st
+
+        self.assertAlmostEqual(st.mcnemar_exact(0, 5), 0.0625)
+        self.assertEqual(st.mcnemar_exact(0, 0), 1.0)
+        self.assertLess(st.mcnemar_exact(20, 0), 1e-4)

@@ -158,9 +158,16 @@ class TemplateRetriever:
                 hit += n["sim"]
         return float(hit / wsum)
 
-    def adjust_prior(self, template: str, prior: Dict[str, float], beta: Optional[float] = None) -> Tuple[Dict[str, float], dict]:
-        """用对比检索证据修正先验，返回 (修正后先验, 证据字典)。"""
+    def adjust_prior(self, template: str, prior: Dict[str, float], beta: Optional[float] = None, min_sim: float = 0.80) -> Tuple[Dict[str, float], Optional[dict]]:
+        """用对比检索证据修正先验，返回 (修正后先验, 证据字典)。
+
+        相似度门控：当最近邻模板的余弦相似度低于 ``min_sim`` 时（例如冷启动/盲化记忆下
+        只剩语义较远的模板），检索证据不再可信，直接放弃本次检索修正并返回原先验与 None，
+        由大模型先验、遗传算法与 MCTS/A* 搜索接管，避免错误模板把先验与锚点序列带偏。
+        """
         ev = self.evidence(template)
+        if not ev["neighbors"] or float(ev["neighbors"][0]["sim"]) < min_sim:
+            return dict(prior), None
         beta = self.beta if beta is None else beta
         adj_raw = {}
         for r in RELATIONS:

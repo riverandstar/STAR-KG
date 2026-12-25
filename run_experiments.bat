@@ -14,6 +14,7 @@ python scripts\run_second_sample.py
 python scripts\run_blind_memory.py
 if errorlevel 1 goto :err
 python scripts\make_figures.py
+python scripts\make_manifest.py
 echo.
 echo All experiments finished. Results are in the results folder.
 pause

@@ -1,132 +1,132 @@
 {
  "n": 450,
  "star": {
-  "hit1": 0.9888888888888889,
-  "f1": 0.9793504
+  "hit1": 0.9911111111111112,
+  "f1": 0.9815726222222222
  },
  "comparisons": {
   "beam_lex": {
    "other_hit1": 0.7111111111111111,
    "other_f1": 0.6707587333333334,
-   "delta_hit1": 0.27778,
+   "delta_hit1": 0.28,
    "ci95_hit1": [
-    0.23556,
-    0.32
+    0.24,
+    0.32222
    ],
-   "delta_f1": 0.30859,
+   "delta_f1": 0.31081,
    "ci95_f1": [
-    0.27349,
-    0.345
+    0.27571,
+    0.34695
    ],
-   "discordant_star_only": 125,
+   "discordant_star_only": 126,
    "discordant_other_only": 0,
-   "mcnemar_p": 4.70197740328915e-38
+   "mcnemar_p": 2.350988701644575e-38
   },
   "beam_llm": {
    "other_hit1": 0.7555555555555555,
    "other_f1": 0.7296874666666667,
-   "delta_hit1": 0.23333,
+   "delta_hit1": 0.23556,
    "ci95_hit1": [
-    0.19556,
-    0.27333
+    0.19778,
+    0.27556
    ],
-   "delta_f1": 0.24966,
+   "delta_f1": 0.25189,
    "ci95_f1": [
-    0.21462,
-    0.28473
+    0.2167,
+    0.28746
    ],
-   "discordant_star_only": 105,
+   "discordant_star_only": 106,
    "discordant_other_only": 0,
-   "mcnemar_p": 4.930380657631324e-32
+   "mcnemar_p": 2.465190328815662e-32
   },
   "astar_lex": {
    "other_hit1": 0.7955555555555556,
    "other_f1": 0.7564264444444444,
-   "delta_hit1": 0.19333,
+   "delta_hit1": 0.19556,
    "ci95_hit1": [
-    0.15778,
-    0.23111
+    0.16,
+    0.23333
    ],
-   "delta_f1": 0.22292,
+   "delta_f1": 0.22515,
    "ci95_f1": [
-    0.19614,
-    0.25073
+    0.1984,
+    0.25292
    ],
-   "discordant_star_only": 87,
+   "discordant_star_only": 88,
    "discordant_other_only": 0,
-   "mcnemar_p": 1.2924697071141057e-26
+   "mcnemar_p": 6.462348535570529e-27
   },
   "astar_llm": {
    "other_hit1": 0.8311111111111111,
    "other_f1": 0.8109845777777778,
-   "delta_hit1": 0.15778,
+   "delta_hit1": 0.16,
    "ci95_hit1": [
-    0.12444,
-    0.19111
+    0.12667,
+    0.19333
    ],
-   "delta_f1": 0.16837,
+   "delta_f1": 0.17059,
    "ci95_f1": [
-    0.14165,
-    0.19535
+    0.1436,
+    0.19794
    ],
-   "discordant_star_only": 71,
+   "discordant_star_only": 72,
    "discordant_other_only": 0,
-   "mcnemar_p": 8.470329472543003e-22
+   "mcnemar_p": 4.235164736271502e-22
   },
   "mcts_llm": {
    "other_hit1": 0.8,
    "other_f1": 0.8208982222222221,
-   "delta_hit1": 0.18889,
+   "delta_hit1": 0.19111,
    "ci95_hit1": [
-    0.15333,
-    0.22667
+    0.15556,
+    0.22889
    ],
-   "delta_f1": 0.15845,
+   "delta_f1": 0.16067,
    "ci95_f1": [
-    0.12954,
-    0.18818
+    0.13145,
+    0.19031
    ],
-   "discordant_star_only": 85,
+   "discordant_star_only": 86,
    "discordant_other_only": 0,
-   "mcnemar_p": 5.169878828456423e-26
+   "mcnemar_p": 2.5849394142282115e-26
   },
   "ga_llm": {
    "other_hit1": 0.8133333333333334,
    "other_f1": 0.810598111111111,
-   "delta_hit1": 0.17556,
+   "delta_hit1": 0.17778,
    "ci95_hit1": [
-    0.14222,
-    0.21111
+    0.14444,
+    0.21333
    ],
-   "delta_f1": 0.16875,
+   "delta_f1": 0.17097,
    "ci95_f1": [
-    0.13797,
-    0.20111
+    0.14069,
+    0.20308
    ],
-   "discordant_star_only": 79,
+   "discordant_star_only": 80,
    "discordant_other_only": 0,
-   "mcnemar_p": 3.308722450212111e-24
+   "mcnemar_p": 1.6543612251060553e-24
   },
   "star_no_retr": {
    "other_hit1": 0.8222222222222222,
    "other_f1": 0.8455867777777778,
-   "delta_hit1": 0.16667,
+   "delta_hit1": 0.16889,
    "ci95_hit1": [
-    0.13333,
-    0.20222
+    0.13556,
+    0.20444
    ],
-   "delta_f1": 0.13376,
+   "delta_f1": 0.13599,
    "ci95_f1": [
-    0.10793,
-    0.16097
+    0.11049,
+    0.16288
    ],
-   "discordant_star_only": 75,
+   "discordant_star_only": 76,
    "discordant_other_only": 0,
-   "mcnemar_p": 5.293955920339377e-23
+   "mcnemar_p": 2.6469779601696886e-23
   },
   "star_no_llm": {
-   "other_hit1": 0.9888888888888889,
-   "other_f1": 0.9802539555555556,
+   "other_hit1": 0.9911111111111112,
+   "other_f1": 0.9824761777777778,
    "delta_hit1": 0.0,
    "ci95_hit1": [
     0.0,
@@ -142,8 +142,8 @@
    "mcnemar_p": 1.0
   },
   "star_no_ga": {
-   "other_hit1": 0.9888888888888889,
-   "other_f1": 0.9793504,
+   "other_hit1": 0.9911111111111112,
+   "other_f1": 0.9815726222222222,
    "delta_hit1": 0.0,
    "ci95_hit1": [
     0.0,

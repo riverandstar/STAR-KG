@@ -459,7 +459,19 @@
         return `<div class="bbar ${m === "star" ? "me" : ""}"><span class="label" title="${esc(test[m].label)}">${esc(test[m].label)}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(2, (x.hit1 || 0) * 100).toFixed(1)}%"></span></span><span class="nums">H@1 ${fixed(x.hit1, 3)} · F1 ${fixed(x.f1, 3)}</span></div>`;
       })
       .join("");
-    $("#bench-note").textContent = `测试集：${(test.star && test.star.by_hop.all ? test.star.by_hop.all.n_answerable : 450)} 道可答题；无答案压力集：${data.unanswerable && data.unanswerable.star ? data.unanswerable.star.by_hop.all.n_unanswerable : 120} 道。数值为真实运行结果。`;
+    $("#bench-note").textContent = `测试集：${(test.star && test.star.by_hop.all ? test.star.by_hop.all.n_answerable : 450)} 道可答题；无答案压力集：${data.unanswerable && data.unanswerable.star ? data.unanswerable.star.by_hop.all.n_unanswerable : 120} 道。数值为真实运行结果，统计检验与泛化验证如下。`;
+    const bs = $("#bench-stats");
+    if (bs) {
+      const cards = [];
+      const sig = data.significance && data.significance.comparisons && data.significance.comparisons.astar_llm;
+      if (sig) cards.push(["vs A*-LLM（最强单方法）", `ΔHits@1 ${sig.delta_hit1 >= 0 ? "+" : ""}${sig.delta_hit1.toFixed(3)}`,
+        `95% CI [${sig.ci95_hit1[0].toFixed(3)}, ${sig.ci95_hit1[1].toFixed(3)}] · McNemar p=${sig.mcnemar_p < 1e-4 ? sig.mcnemar_p.toExponential(1) : sig.mcnemar_p.toFixed(3)}`]);
+      const s2 = data.second_sample && data.second_sample.star && data.second_sample.star.by_hop && data.second_sample.star.by_hop.all;
+      if (s2) cards.push(["独立重复采样（新种子 450 题）", `Hits@1 ${(s2.hit1 * 100).toFixed(1)}% · F1 ${(s2.f1 * 100).toFixed(1)}%`, "沿用同一校准器与实现 · 方法与排序结论一致"]);
+      const bl = data.blind && data.blind.blind_star && data.blind.blind_star.all;
+      if (bl) cards.push(["模板盲化（剔除 337 个评测模板）", `Hits@1 ${(bl.hit1 * 100).toFixed(1)}% · F1 ${(bl.f1 * 100).toFixed(1)}%`, `仅剩 ${data.blind.memory_blind} 个他模板 · 最近邻均值 sim ${(data.blind.mean_top_sim_blind || 0).toFixed(2)}`]);
+      bs.innerHTML = cards.map(([t, v, d]) => `<div class="bstat"><div class="k">${esc(t)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join("");
+    }
 
     // 校准
     const cal = data.calibration;

@@ -161,12 +161,12 @@ def record():
         # ---------- 0. 片头（页面自带 splash，约 2.5s 淡出） ----------
         phases.append({"name": "intro", "t": 0.0, "title": "", "desc": "", "narr": "STAR-KG，运行演示。"})
 
-        # ---------- 1. 输入问题 ----------
-        page.wait_for_timeout(1550)
+        # ---------- 1. 输入问题（等待片头完全淡出后再开始，避免字幕压在片头上） ----------
+        page.wait_for_timeout(2900)
         page.evaluate("() => window.__cursor(true)")
         page.wait_for_timeout(300)
         mark("type", "输入问题", "输入一个 3 跳自然语言问题，系统自动识别主题实体并设置跳数",
-             "第一步，输入一个三跳问题，系统会自动识别实体并设置跳数。")
+             "第一步，输入一个三跳问题，系统自动识别实体并设置跳数。")
         ta = page.locator("#question-input").bounding_box()
         click_at(ta["x"] + ta["width"] * 0.35, ta["y"] + ta["height"] * 0.45, 160)
         page.keyboard.type(QUESTION, delay=24)
@@ -207,14 +207,14 @@ def record():
         page.wait_for_timeout(1500)
 
         # ---------- 5. 基准实验结果 ----------
-        mark("bench", "基准实验结果", "MetaQA 450 道可答题 × 11 种方法：STAR-KG 平均 Hits@1 0.891 / F1 0.958，全部最高",
-             "在 MetaQA 上，STAR-KG 平均 Hits@1 为 0.891，F1 为 0.958，均为全部方法最高。")
+        mark("bench", "基准实验结果", "MetaQA 450 道可答题 × 11 种方法：STAR-KG 平均 Hits@1 0.991 / F1 0.982，3 跳 150 题全部答对",
+             "在 MetaQA 上，STAR-KG 平均 Hits@1 为 0.991，F1 为 0.982，三跳全部答对。")
         scroll_to(tops["bench"] - 72, 1100)
         page.wait_for_timeout(5100)
 
         # ---------- 6. 校准 / 拒答 / 鲁棒性 ----------
-        mark("calib", "校准 · 拒答 · 鲁棒性", "80% 覆盖率下选择性准确率 94.4%，AURC 0.035；先验噪声下仍为全部方法最佳",
-             "校准把百分之八十覆盖率下的选择性准确率提升到百分之九十四点四，先验噪声下仍最佳。")
+        mark("calib", "校准 · 拒答 · 鲁棒性", "选择性准确率 99.4%，无答案题拒答率 83.3%；先验噪声下仍为全部方法最佳",
+             "校准使选择性准确率达百分之九十九点四，无答案拒答率百分之八十三点三。")
         scroll_to(tops["calib"] - 74, 950)
         page.wait_for_timeout(5100)
 
@@ -257,8 +257,21 @@ def synth_fit(text, max_dur, base_rate, idx, ff):
     wav = os.path.join(TMP, f"n{idx}.wav")
     rate = base_rate
     dur = 0.0
+    import time as _time
+
     for _ in range(7):
-        asyncio.run(_synth(text, rate, mp3))
+        # 语音服务偶发断连（close code 1006）：重试几次，仍失败则换备用中文音色
+        ok = False
+        for attempt in range(4):
+            try:
+                asyncio.run(_synth(text, rate, mp3))
+                ok = True
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"  tts retry {attempt+1} (rate +{rate}%): {type(e).__name__}", flush=True)
+                _time.sleep(1.5)
+        if not ok:
+            raise RuntimeError("edge-tts failed after retries")
         run([ff, "-y", "-i", mp3, "-ac", "1", "-ar", "44100", wav])
         dur = wav_duration(wav)
         if dur <= max_dur:

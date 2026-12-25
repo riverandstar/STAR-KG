@@ -121,11 +121,13 @@ class StarKG:
         calibrator_dir: Optional[str] = None,
         use_llm: bool = True,
         use_retrieval: bool = True,
+        min_retrieval_sim: float = 0.80,
     ):
         self.kg = KG.load(kg_path)
         self.llm: Optional[LLMPrior] = LLMPrior(prior_cache) if use_llm and os.path.exists(prior_cache) else None
         self.retriever: Optional[TemplateRetriever] = TemplateRetriever(memory_path) if use_retrieval and os.path.exists(memory_path) else None
         self.calibrators: Dict[str, LogisticCalibrator] = {}
+        self.min_retrieval_sim = float(min_retrieval_sim)
         self.calibrator_dir = calibrator_dir
         # 校准置信度在正确样本上约 0.99、无答案压力题约 0.88，默认阈值取 0.95（见论文 4.6 节权衡）
         self.abstain_threshold = 0.95
@@ -185,7 +187,7 @@ class StarKG:
         prior, prior_source = self.base_prior(template, use_llm=use_llm, noise=noise)
         retrieval_ev = None
         if use_cra and self.retriever is not None and noise is None:
-            prior, retrieval_ev = self.retriever.adjust_prior(template, prior)
+            prior, retrieval_ev = self.retriever.adjust_prior(template, prior, min_sim=self.min_retrieval_sim)
 
         result: dict = {
             "qid": item.qid,

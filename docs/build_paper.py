@@ -267,7 +267,7 @@ def build():
         ("指导教师", "王美华  副教授"),
         ("Github 网址", GITHUB),
         ("拟投期刊", "《计算机应用研究》（北大中文核心）"),
-        ("提交日期", "2026 年 12 月 20 日"),
+        ("提交日期", "2026 年 12 月 25 日"),
     ]
     for label, value in info:
         p = doc.add_paragraph()
@@ -338,7 +338,7 @@ def build():
         f"大模型先验在无检索的冷启动设置下使 A*-LLM 相对 A*-Lex 的 Hits@1 提升 {f3(getm('astar_llm', 'all', 'hit1') - getm('astar_lex', 'all', 'hit1'))}，而在模板记忆已覆盖时与检索证据高度重合；"
         f"逻辑回归校准将 ECE 由 {f3(CALM.get('star_nocal', {}).get('ece', 0))} 降至 {f3(CALM.get('star', {}).get('ece', 0))}、Brier 由 {f3(CALM.get('star_nocal', {}).get('brier', 0))} 降至 {f3(CALM.get('star', {}).get('brier', 0))}；"
         f"在 120 道无答案压力题上拒答率为 {p1(getu('star', 'abstain_unans'))}；在先验被随机替换 80% 的极端条件下仍保持 {p1(next((s['values'].get('0.8', 0) for s in (ROB.get('series') or []) if s['method'] == 'star'), 0))} 的 Hits@1；"
-        "配对 McNemar 检验 p<0.001，独立重复采样（450 题，Hits@1 0.984、F1 0.966）结论一致，模板盲化实验（Hits@1 0.853）量化了记忆覆盖的适用边界。"
+        "配对 McNemar 检验 p<0.001，独立重复采样（450 题，Hits@1 0.984、F1 0.968）结论一致，相似度门控下的模板盲化实验（Hits@1 0.873）量化了记忆覆盖的适用边界。"
         "全部代码、数据与先验缓存已开源，实验可一键复现。"
     )
     r = p.add_run(abstract_cn)
@@ -380,7 +380,7 @@ def build():
         f"Ablation studies show that retrieval-sequence anchoring with self-loop answer filtering is the main source of improvement (Hits@1 +{f3(S_ALL - getm('star_no_retr', 'all', 'hit1'))}, F1 +{f3(S_F1ALL - getm('star_no_retr', 'all', 'f1'))}, relation-sequence hit rate +{f3(S_SEQ - getm('star_no_retr', 'all', 'seq_hit'))}), while the LLM prior improves the cold-start A*-LLM over A*-Lex by {f3(getm('astar_llm', 'all', 'hit1') - getm('astar_lex', 'all', 'hit1'))} Hits@1 without retrieval memory and largely overlaps with retrieval evidence when templates are covered; "
         f"logistic calibration reduces ECE from {f3(CALM.get('star_nocal', {}).get('ece', 0))} to {f3(CALM.get('star', {}).get('ece', 0))} and Brier from {f3(CALM.get('star_nocal', {}).get('brier', 0))} to {f3(CALM.get('star', {}).get('brier', 0))}. "
         f"On 120 unanswerable stress questions the abstention rate is {p1(getu('star', 'abstain_unans'))}, and the Hits@1 remains {p1(next((s['values'].get('0.8', 0) for s in (ROB.get('series') or []) if s['method'] == 'star'), 0))} even when 80% of the LLM priors are randomly corrupted. "
-        "Paired McNemar tests give p<0.001; an independent resampled test set (450 questions, Hits@1 0.984, F1 0.966) and a template-blinded memory experiment (Hits@1 0.853) further confirm statistical significance and delineate the applicability boundary. All code, data and cached priors are open-sourced."
+        "Paired McNemar tests give p<0.001; an independent resampled test set (450 questions, Hits@1 0.984, F1 0.968) and a similarity-gated template-blinded memory experiment (Hits@1 0.873) further confirm statistical significance and delineate the applicability boundary. All code, data and cached priors are open-sourced."
     )
     set_run_font(r, size=8.5)
     p = doc.add_paragraph()

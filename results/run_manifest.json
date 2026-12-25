@@ -1,0 +1,96 @@
+{
+ "generated_at": "2026-12-25T13:06:13+08:00",
+ "python": "3.13.14",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "packages": {
+  "fastapi": "0.168.3",
+  "uvicorn": "0.58.0",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2",
+  "pillow": "13.0.0",
+  "python-docx": "1.2.0",
+  "pdfplumber": "0.11.11",
+  "playwright": "1.66.1",
+  "edge-tts": "7.4.2",
+  "imageio-ffmpeg": "0.8.2"
+ },
+ "dataset": {
+  "name": "MetaQA (movie KG)",
+  "triples": 134741,
+  "entities": 43234,
+  "base_relations": 9,
+  "traversable_relations": 18,
+  "test_per_hop": 150,
+  "unanswerable_per_hop": 40,
+  "dev_templates": 518,
+  "target_templates": 337,
+  "valid_llm_priors": 272
+ },
+ "experiment": {
+  "seeds": {
+   "main_test": "2026+hop",
+   "second_sample": "777+hop",
+   "calibration_dev": "100+hop",
+   "bootstrap": 42
+  },
+  "calibration": {
+   "dev_per_hop": 100,
+   "l2": 1.0,
+   "iters": 300,
+   "abstain_threshold_tau": 0.95
+  },
+  "retrieval": {
+   "dim": 2048,
+   "top_k": 12,
+   "lambda": 0.6,
+   "beta": 1.2,
+   "anchor_bonus": 0.5,
+   "path_avoid_revisit": true,
+   "min_top_sim": 0.8
+  },
+  "mcts": {
+   "simulations": 48,
+   "branch": 6,
+   "c_puct": 1.4,
+   "max_relations": 6
+  },
+  "ga": {
+   "pop": 20,
+   "generations": 12,
+   "elite": 2,
+   "crossover": 0.8,
+   "mutation": 0.25
+  },
+  "astar": {
+   "expansions": 220,
+   "branch": 6
+  },
+  "llm": {
+   "model": "Qwen2.5-7B-Instruct GGUF Q4_K_M",
+   "runtime": "llama.cpp CPU",
+   "batches": "43 + 15",
+   "temperature": 0.1
+  }
+ },
+ "sha256": {
+  "data/metaqa/kb.txt": "9b4d3b3066266075ad1577b4beed68e6e112e76e1a29ed2cb00a2896d2b792af",
+  "data/samples/test.jsonl": "e31aa4eb5353ac3ef00d698a99e12c824faa598e8ca748a8930de6f87ed8d9ab",
+  "data/samples/test2.jsonl": "503e0b992cbb0bf19bae69846d195c6e882ba674fb1fcb3c7e06cd61b45de9d2",
+  "data/samples/unanswerable.jsonl": "8c96ef8045a483b826967b07905e534c6838cf84f6e1aef7d5379955e0015fae",
+  "data/samples/dev_memory.json": "f0e9984154af0b5de61f4aa7b4acc393335cd586a7c603b78e0bb1b0ebd9f61f",
+  "data/samples/llm_priors.json": "9bdf949a26c785e8d59aa076edd709eb793d56165227cf9ea3a22c471b434208",
+  "data/samples/llm_templates.json": "3c0024a35536420c0ccd97a81a3a0136e204a942bc45f6be9a87b6473bc28765",
+  "results/metrics_test.json": "1473a624ae6f2fd2ea8305d69b6b93062dfc2b5cc3419718f904cd45f66bb0e1",
+  "results/metrics_test2.json": "36036ac5ad7b16b6a69336347775adf74ec63f1ce3fd51d831ddc38aa24ee306",
+  "results/metrics_unanswerable.json": "66ee231bf3fcae5e32e0a7e37d259574fdeff1ab5b54bb7b5cb1e6fb791754f5",
+  "results/calibration_summary.json": "22d2db3ba53df08f052d2e647e75248329eb8665fc2643936f0581e76cc38be5",
+  "results/robustness.json": "11c4bcf60a427bbe1a507f9241c1935bb3747ad3771030cc5e63942cc77efe96",
+  "results/significance.json": "4aa250f150e87e2d3541c0508356f8b7d238529b165bb868f2bd9f7c41efdc13",
+  "results/blind_memory.json": "20a81d5a4dcf6017b4bbe5f4b644fad60989233239b1692c5c8ed4830cab6c56",
+  "docs/202425220106_黄检法_STAR-KG知识图谱多跳推理方法.pdf": "21aa958f56cf85f5c2ae81f75322057e4df2806b3ffb49dfc82f12316e78c231",
+  "docs/demo.mp4": "827b1ed8405cd6a44f33ef462aa3ab9221caa267a5da0365c9de7acb20dbcc61",
+  "star_kg/pipeline.py": "372fc0c8232f387c700d18c481dcec40559cfec4e2b39c2ed720eaef5fa2d92a",
+  "star_kg/retrieval.py": "b0cccd406dacf11d94d3275ca2366bed467c03df49212311eed54ec81156bf73",
+  "scripts/fit_calibrators.py": "1ee3aafcc5707aeefb9cd83fdc897c0690a688f72e52868f8533720b999bd2e2"
+ }
+}
