@@ -29,6 +29,8 @@ FILES = [
     "results/robustness.json",
     "results/significance.json",
     "results/blind_memory.json",
+    "results/blind_calibration.json",
+    "docs/figures/fig_compare.png",
     "docs/202425220106_黄检法_STAR-KG知识图谱多跳推理方法.pdf",
     "docs/demo.mp4",
     "star_kg/pipeline.py",

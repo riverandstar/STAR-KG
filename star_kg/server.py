@@ -49,6 +49,11 @@ class QueryRequest(BaseModel):
     hop: Optional[int] = None  # None 表示自动推断
 
 
+class CompareRequest(BaseModel):
+    question: str
+    hop: Optional[int] = None
+
+
 def entity_type(kg, e: str) -> str:
     """返回实体用于前端着色的主类型。"""
     ts = kg.type_sets
@@ -65,6 +70,19 @@ def entity_type(kg, e: str) -> str:
     if e in ts.get("person", set()):
         return "person"
     return "other"
+
+
+def auto_hop_key(r: dict, h: int, kg, qtype: str) -> tuple:
+    """自动跳数选择键：类型命中 > 证据链长度与跳数一致 > 校准置信度 > 较小跳数。"""
+    ans = r.get("answers") or []
+    top = ans[0] if ans else None
+    type_ok = 1.0 if (top is not None and kg.type_match(top["answer"], qtype) > 0.5) else 0.0
+    seq_len = 0
+    if top:
+        paths = top.get("paths") or []
+        if paths:
+            seq_len = len(paths[0].get("seq") or [])
+    return (type_ok, 1 if seq_len == h else 0, r.get("confidence", 0.0), -h)
 
 
 def parse_free_question(q: str, kg) -> tuple:
@@ -131,10 +149,7 @@ def query(req: QueryRequest):
         r["hop_tried"] = h
         r["answerable"] = True
         tried.append({"hop": h, "confidence": r["confidence"], "top": r["answers"][0]["answer"] if r["answers"] else None, "abstain": r["abstain"]})
-        # 选择准则：优先选择 Top-1 答案命中期望类型的结果，其次比较校准置信度，同分取较小跳数
-        top_ans = r["answers"][0]["answer"] if r["answers"] else None
-        type_ok = 1.0 if (top_ans is not None and kg.type_match(top_ans, qtype) > 0.5) else 0.0
-        key = (type_ok, r["confidence"], -h)
+        key = auto_hop_key(r, h, kg, qtype)
         if best is None or key > best[0]:
             best = (key, r)
         if req.hop in (1, 2, 3):
@@ -149,6 +164,46 @@ def query(req: QueryRequest):
         entities.update(p.get("entities", []))
     r["node_types"] = {e: entity_type(kg, e) for e in entities}
     return r
+
+
+@app.post("/api/compare")
+def compare_methods(req: CompareRequest):
+    """同一问题并行运行 11 种方法，返回答案/置信度/耗时/节点对比，用于前端“一键方法对比”。"""
+    sk = get_system()
+    kg = sk.kg
+    entity, template, qtype = parse_free_question(req.question, kg)
+    if not entity:
+        return {"ok": False, "error": "未能从问题中链接到知识图谱中的实体，请在问题中用 [实体名] 标出主题实体。", "question": req.question}
+    if req.hop in (1, 2, 3):
+        hop = req.hop
+    else:
+        # 与 /api/query 相同的自动跳数准则：优先 Top-1 命中期望类型，其次校准置信度，同分取小跳数
+        best_key, hop = None, 1
+        for h in (1, 2, 3):
+            it = QAItem(qid=f"web-trial-{h}", hop=h, question=req.question, answers=[], entity=entity, template=template, qtype=qtype)
+            r0 = sk.run(it, "star")
+            key = auto_hop_key(r0, h, kg, qtype)
+            if best_key is None or key > best_key:
+                best_key, hop = key, h
+    qid = f"web-{int(time.time() * 1000)}"
+    item = QAItem(qid=qid, hop=hop, question=req.question, answers=[], entity=entity, template=template, qtype=qtype)
+    order = ["beam_lex", "astar_lex", "beam_llm", "astar_llm", "mcts_llm", "ga_llm",
+             "star", "star_no_retr", "star_no_llm", "star_no_ga", "star_nocal"]
+    rows = []
+    for m in order:
+        r = sk.run(item, m)
+        rows.append({
+            "method": m,
+            "label": METHOD_LABELS.get(m, m),
+            "top": [a["answer"] for a in (r.get("answers") or [])[:3]],
+            "confidence": r["confidence"],
+            "abstain": r["abstain"],
+            "calibrated": r["calibrated"],
+            "time_ms": r["stats"]["time_ms"],
+            "nodes": r["stats"].get("nodes", 0),
+            "prior_source": r["prior_source"],
+        })
+    return {"ok": True, "question": req.question, "entity": entity, "template": template, "qtype": qtype, "hop": hop, "results": rows}
 
 
 @app.get("/api/examples")

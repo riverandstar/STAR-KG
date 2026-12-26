@@ -287,3 +287,25 @@ code { font-family: Consolas, "Cascadia Code", monospace; font-size: 0.88em; bac
 .bstat .v { font-size: .86rem; font-weight: 600; color: #e0f2fe; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
 .bstat .d { font-size: .66rem; color: var(--muted); line-height: 1.45; }
 @media (max-width: 760px) { .bench-stats { grid-template-columns: 1fr; } }
+
+/* 对比全部方法 */
+.control-row { grid-template-columns: auto 1fr auto auto; }
+.compare-btn { border: 1px solid rgba(167,139,250,.55); background: rgba(139,92,246,.12); color: #ddd6fe; border-radius: 11px; padding: 10px 16px; font-size: .86rem; font-family: inherit; cursor: pointer; white-space: nowrap; transition: all .18s; }
+.compare-btn:hover { background: rgba(139,92,246,.24); border-color: #a78bfa; color: #fff; }
+.compare-btn:disabled { opacity: .6; cursor: wait; }
+.compare-card { margin-top: 16px; }
+.compare-table td { vertical-align: middle; }
+.compare-table tr.me td { background: rgba(34,211,238,.06); }
+.cmp-cands { display: flex; flex-wrap: wrap; gap: 4px; white-space: normal; }
+.cmp-cand { font-size: .72rem; padding: 1px 7px; border-radius: 6px; border: 1px solid rgba(148,163,184,.22); background: rgba(148,163,184,.07); color: #cbd5e1; }
+.cmp-conf { display: flex; align-items: center; gap: 7px; }
+.cmp-bar { width: 62px; height: 5px; border-radius: 4px; background: rgba(148,163,184,.14); overflow: hidden; }
+.cmp-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, rgba(34,211,238,.65), rgba(167,139,250,.95)); }
+.cmp-abstain { color: #fca5a5; }
+.cmp-ok { color: #86efac; }
+@media (max-width: 760px) { .control-row { grid-template-columns: 1fr; } }
+
+.head-compare-btn { border: 1px solid rgba(167,139,250,.55); background: rgba(139,92,246,.12); color: #ddd6fe; border-radius: 11px; padding: 9px 15px; font-size: .8rem; font-family: inherit; cursor: pointer; white-space: nowrap; transition: all .18s; flex: 0 0 auto; }
+.head-compare-btn:hover { background: rgba(139,92,246,.24); border-color: #a78bfa; color: #fff; }
+.head-compare-btn:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 760px) { .result-head { flex-direction: column; align-items: flex-start; } }

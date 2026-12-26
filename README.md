@@ -39,6 +39,7 @@ STAR-KG/
 │   ├── statistical_tests.py    # 配对 bootstrap CI 与精确 McNemar 检验
 │   ├── run_second_sample.py    # 独立重复采样（新种子 450 题）全方法复验
 │   ├── run_blind_memory.py     # 模板盲化（冷启动）+ 相似度门控记忆覆盖度实验
+│   ├── blind_calibration.py    # 分布偏移下的校准迁移与 30 样本重校准
 │   ├── make_manifest.py        # 复现清单（环境/种子/超参/文件 SHA-256）
 │   ├── summarize_calibration.py# 校准指标汇总
 │   ├── make_figures.py         # 论文图表生成
@@ -80,10 +81,11 @@ python scripts/run_experiments.py --split unanswerable
 python scripts/summarize_calibration.py
 python scripts/run_robustness.py
 
-# 4) 统计显著性、独立重复采样与模板盲化实验
+# 4) 统计显著性、独立重复采样、模板盲化与分布偏移校准实验
 python scripts/statistical_tests.py
 python scripts/run_second_sample.py
 python scripts/run_blind_memory.py
+python scripts/blind_calibration.py
 
 # 5) 重建图表与复现清单
 python scripts/make_figures.py
@@ -134,14 +136,15 @@ python scripts/build_llm_priors.py \
 * 统计检验（配对 bootstrap 10 000 次 + 精确 McNemar）：STAR-KG 相对 6 个单组件基线与去检索消融的 ΔHits@1 95% CI 均为正（vs A*-LLM +0.160 [+0.127,+0.193]，p=4.2e-22；vs 去检索 +0.169 [+0.136,+0.204]，p=2.6e-23）；vs 去 LLM / 去 GA 差异为 0（p=1）。
 * 独立重复采样（新种子 777+hop，另 450 题）：STAR-KG Hits@1 0.984 / F1 0.968 / Seq-Hit 0.964，A*-LLM 0.831/0.765，Beam-Lex 0.733/0.672，去检索 0.822/0.808，方法与排序结论与主测试一致。
 * 模板盲化实验（剔除全部 337 个评测模板，仅留 181 个他模板、最近邻平均相似度 0.756，启用相似度门控）：STAR-KG 仍达 Hits@1 0.873 / F1 0.870 / Seq-Hit 0.924，高于无检索 0.822/0.846 与 A*-LLM 0.831/0.811；较完整记忆下降 0.118/0.109，诚实量化记忆覆盖的贡献与开放域适用边界。
+* 分布偏移校准实验（盲化分布）：沿用完整记忆校准器 ECE 0.035 / AURC 0.070 / SelAcc@80 91.9%，但平均置信度降至 0.906 使固定 τ=0.95 覆盖率仅 44.4%（无答案拒答 87.5%）；仅用 30 条盲化标注重训后 Brier 0.104→0.085、AURC 0.070→0.043、SelAcc@80 96.1%；按 90% 目标覆盖率重选 τ=0.55 时覆盖率 94.9%、准确率 89.0%，但无答案拒答率仅 4.2%——证明排序可小样本恢复、拒答阈值必须按部署分布重定且无答案识别仍依赖模板覆盖。
 * 单元测试 17 项（覆盖 KG、词法/定向、Beam/A*/MCTS/GA、自环过滤、证据路径、相似度门控、校准器、McNemar 检验）全部通过；`results/run_manifest.json` 记录环境版本、随机种子、超参数与关键文件 SHA-256。
 
 > 说明：LLM 语义先验由 Qwen2.5-7B-Instruct 对 337 个唯一模板离线生成；其中 272 个（80.7%）通过跳数一致性校验进入缓存，其余 65 个在推理时回退到词法先验与检索增强。所有数值均为本仓库脚本真实运行结果，详见 `results/` 与课程论文。
 
 ## 4. 系统演示
 
-* 前端：`static/index.html`，支持方法切换、跳数自动推断、答案置信度环、证据路径、推理子图、GA 适应度曲线、MCTS 访问统计与对比检索证据展示。
-* 后端：`star_kg/server.py`（FastAPI），提供 `/api/query`、`/api/meta`、`/api/examples`、`/api/benchmark`。
+* 前端：`static/index.html`，支持方法切换、跳数自动推断、答案置信度环、证据路径、推理子图、GA 适应度曲线、MCTS 访问统计与对比检索证据展示；新增 **“一键方法对比”**（`docs/figures/fig_compare.png`）——同一问题实时并行运行全部 11 种方法，对比 Top 候选、校准置信度、耗时与节点数。
+* 后端：`star_kg/server.py`（FastAPI），提供 `/api/query`、`/api/compare`、`/api/meta`、`/api/examples`、`/api/benchmark`。
 * 演示视频：见仓库 `docs/demo.mp4`（55 秒，1280×720，H.264 + AAC）。由 Playwright 驱动真实浏览器操作录制：片头 → 输入 3 跳问题 → 点击推理 → 查看答案/证据/推理轨迹 → 推理子图与检索证据 → 基准结果 → 校准与鲁棒性 → 开源收尾，带可见光标、底部字幕与中文旁白。
 
 ### 重新录制演示视频（可选）

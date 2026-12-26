@@ -434,6 +434,30 @@ def continue_build(doc, g):
              "这诚实量化了本框架的适用边界——其高精度在很大程度上依赖“同类问题模板在开发/历史查询中重复出现”，这也是模板级检索记忆范式在开放域场景的主要局限。"
              "后续可通过同义改写扩充模板记忆、跨模板序列迁移或提升大模型在未见组合模板上的先验完整性来缩小该差距。")
 
+    BC = g["_load"]("blind_calibration.json")
+    if BC:
+        bc_rows = []
+        for key, label in (("full_memory_calibrator", "沿用完整记忆校准器（τ=0.95）"),
+                           ("recal_30_shot_fixed_tau", "30 条盲化标注重校准（τ=0.95）"),
+                           ("recal_30_shot_coverage_matched", "30 条重校准 + 覆盖率匹配阈值")):
+            v = BC[key]
+            bc_rows.append([label, f3(v["ece"]), f3(v["brier"]), f3(v["aurc"]), p1(v["sel_acc_80"]),
+                            p1(v["coverage"]), p1(v["abstain_unans"]), f3(v["tau"])])
+        add_table(doc, "表 11  盲化分布偏移下的校准迁移与 30 条标注重校准（450 可答题 + 120 无答案题）",
+                  ["校准策略", "ECE↓", "Brier↓", "AURC↓", "SelAcc@80%", "覆盖率", "无答案拒答率", "阈值 τ"],
+                  bc_rows, widths=[4.3, 1.35, 1.35, 1.35, 1.75, 1.6, 2.0, 1.25], font_size=7.6)
+        f = BC["full_memory_calibrator"]
+        r = BC["recal_30_shot_fixed_tau"]
+        c = BC["recal_30_shot_coverage_matched"]
+        para(doc,
+             "分布漂移下的校准与拒答：模板盲化不仅降低准确率，也改变特征分布，因此本文进一步检验校准器跨分布迁移能力（表 11）。"
+             f"直接沿用完整记忆校准器时，盲化测试集的 ECE 为 {f3(f['ece'])}、AURC 为 {f3(f['aurc'])}、SelAcc@80% 为 {p1(f['sel_acc_80'])}，"
+             f"排序能力尚可（AURC 仍明显优于同场景未校准特征），但平均置信度由 {f3(0.993)} 降至 {f3(BC['mean_conf']['full'])}，导致固定阈值 τ=0.95 过度拒答：覆盖率仅 {p1(f['coverage'])}（尽管无答案题拒答率仍达 {p1(f['abstain_unans'])}）。"
+             f"仅用 30 条带标注的盲化开发样本（每跳 10 条）重训逻辑回归后，Brier 由 {f3(f['brier'])} 降至 {f3(r['brier'])}、AURC 由 {f3(f['aurc'])} 降至 {f3(r['aurc'])}、SelAcc@80% 升至 {p1(r['sel_acc_80'])}；"
+             f"若进一步在 30 条样本上按 90% 目标覆盖率取阈值 τ={f3(c['tau'])}，可答题覆盖率回升到 {p1(c['coverage'])}、保留样本准确率 {p1(c['sel_acc_at_tau'])}，"
+             f"但无答案题拒答率降至 {p1(c['abstain_unans'])}。这说明：① 小样本重校准能有效恢复置信度的排序与区分能力；② 拒答阈值必须绑定部署分布重新确定，不能在偏移场景下沿用固定阈值；"
+             "③ 无答案识别高度依赖模板记忆与同分布特征，是跨域部署中最需要新增标注与特征（实体类型兼容性、约束可满足性）的环节。")
+
     h2(doc, "4.8  案例分析与系统演示")
     para(doc,
          "以 3 跳问题“when did the movies starred by [The Lovely Bones] actors release”为例（图 6）：系统先链接主题实体 The Lovely Bones，"
@@ -447,9 +471,14 @@ def continue_build(doc, g):
          "下方为按跳数分层的推理子图与对比式检索证据（近邻模板、对比支持度）。")
     add_figure(doc, "fig_ui.png", "图 6  STAR-KG Web 系统推理界面（3 跳查询示例）", width=15.8)
     para(doc,
-         "系统实现方面，后端采用 FastAPI 提供 /api/query、/api/meta、/api/examples 与 /api/benchmark 接口；"
+         "系统实现方面，后端采用 FastAPI 提供 /api/query、/api/compare、/api/meta、/api/examples 与 /api/benchmark 接口；"
+         "其中 /api/compare 对同一问题并行运行全部 11 种方法并返回 Top 候选、校准置信度、耗时与节点数。"
          "前端为无框架依赖的原生 HTML/CSS/JavaScript，使用内联 SVG 绘制推理子图与 GA 适应度曲线，可离线运行；"
-         "启动方式为 python -m star_kg.server 或双击 start.bat，仓库附带 1 分钟以内的演示视频 docs/demo.mp4。")
+         "启动方式为 python -m star_kg.server 或双击 start.bat，仓库附带 1 分钟以内的演示视频 docs/demo.mp4。"
+         "图 7 展示“一键方法对比”面板：在“who are movie co-directors of [Delbert Mann]”这一 2 跳问题上，"
+         "Beam-Lex、A*-Lex、MCTS-LLM、GA-LLM 等单组件方法给出的 Top-1 在 Cary Fukunaga 与 Franco Zeffirelli 之间摇摆，"
+         "而加入检索锚定与自环过滤的 STAR-KG 直接给出 Franco Zeffirelli 并获 99.7% 校准置信度；同屏还可观察到去检索变体退回 Cary Fukunaga、去校准变体置信度降至 89.9% 的差异。")
+    add_figure(doc, "fig_compare.png", "图 7  Web 系统“一键方法对比”面板（同一 2 跳问题实时运行 11 种方法）", width=15.4)
     para(doc,
          "失败案例分析（对应 4.2 节剩余的 4 道错题）：（1）4 道错题全部是 1 跳题，源于 KG 中同名实体被合并——The Stepfather 同时挂有 1987 与 2009 两个上映年份、Monte Carlo 合并了两部同名影片、"
          "The Chase 与 Prom Night 亦同；同一实体节点承载两部电影的全部属性，金标只取其中一部（如 The Stepfather 取 2009、Prom Night 取 2008），任何仅依赖图结构的方法都无法区分，属于数据标注歧义而非推理错误；"
@@ -462,7 +491,7 @@ def continue_build(doc, g):
          "本文工作仍存在以下局限：第一，模板级先验与检索记忆依赖问题模板的重复性，对完全开放、无固定句式的问题，模板命中率下降；4.7 节盲化实验显示剔除评测模板后 Hits@1 由 0.991 降至 0.873（相似度门控后；仍高于无检索 0.822 与最强基线 0.831），说明高精度相当程度依赖模板覆盖，未来需扩充同义模板记忆或提升大模型先验迁移能力；"
          "第二，实验在英文 MetaQA 电影图谱上完成，关系词表与实体类型体系相对封闭，迁移到医疗、金融、工业等真实领域时，需要替换关系 schema 并重新标注实体类型；"
          "第三，关系链定向规则假设每种基础关系的定义域/值域类型已知，对于多域关系或类型歧义实体，定向可能出错；"
-         "第四，校准器在 300 道开发题上拟合，面对分布漂移（新领域、新问法）时需要在线更新或引入无标签校准；"
+         "第四，校准器在 300 道开发题上拟合，面对分布漂移（新领域、新问法）时需要小样本重校准并重新确定拒答阈值（4.7 节表 11：30 条盲化标注可把 AURC 由 0.070 降至 0.043，但固定阈值下覆盖率仅 44%，覆盖匹配后无答案拒答率降至 4.2%）；"
          "第五，自环答案过滤基于“共享/同关系类问题不比较主题实体自身”的语义假设，若目标数据集把自环属性也视为合法答案，需要按模板关闭该规则；"
          "第六，本文未引入多约束、多实体、否定与数值比较等复杂问法，真实场景中的“不可回答”判定也比本文的无答案压力集更复杂。")
 
@@ -533,7 +562,31 @@ def continue_build(doc, g):
     para(doc,
          "复现步骤：pip install -r requirements.txt；python scripts/fit_calibrators.py；python scripts/run_experiments.py --split test；"
          "python scripts/run_experiments.py --split unanswerable；python scripts/summarize_calibration.py；python scripts/run_robustness.py；"
-         "python scripts/statistical_tests.py；python scripts/run_second_sample.py；python scripts/run_blind_memory.py；python scripts/make_figures.py；python scripts/make_manifest.py。"
+         "python scripts/statistical_tests.py；python scripts/run_second_sample.py；python scripts/run_blind_memory.py；python scripts/blind_calibration.py；python scripts/make_figures.py；python scripts/make_manifest.py。"
          "Windows 用户可直接运行 run_experiments.bat 与 start.bat。演示视频位于 docs/demo.mp4（不超过 1 分钟）。"
          "在线推理使用预缓存的模板先验，不依赖 GPU 与外网；如需重新生成先验，可按 README 说明用任意 OpenAI 兼容接口运行 scripts/build_llm_priors.py。"
          "实验环境（Python 与依赖版本）、随机种子、超参数及数据/结果/论文/视频的 SHA-256 校验清单一并保存在 results/run_manifest.json，可用于核对复现一致性。")
+
+    h1(doc, "附录 B  主要符号、超参数与系统接口")
+    add_table(doc, "表 B1  主要符号与默认超参数",
+              ["符号 / 参数", "含义", "默认取值"],
+              [["G=(E,R,T)", "知识图谱：实体、关系、三元组集合", "MetaQA：134 741 三元组 / 43 234 实体"],
+               ["R（18 种）", "9 种基础关系 + 9 种反向关系", "directed_by 等 9 种及其 ^-1"],
+               ["H", "目标推理跳数上界", "1 / 2 / 3（自动或指定）"],
+               ["T(q)", "问题模板（实体替换为 [E]）", "337 个唯一模板"],
+               ["P_LLM / P_lex", "模板级大模型关系先验 / 词法先验", "融合权重 0.65 : 0.35"],
+               ["k / λ / β", "检索近邻数 / 负证据惩罚 / 先验修正强度", "12 / 0.6 / 1.2"],
+               ["τ_sim", "检索相似度门控阈值", "0.80（低于则放弃检索证据）"],
+               ["bonus_retr", "锚点序列答案的支持度加分系数", "0.5"],
+               ["P / G / elite", "GA 种群规模 / 最大代数 / 精英数", "20 / 12 / 2（早停 patience=5）"],
+               ["S / c_puct / b_max", "MCTS 模拟次数 / 探索系数 / 每关系下一跳上限", "48 / 1.4 / 6（前 6 个关系）"],
+               ["B_A*", "A* 节点预算", "220"],
+               ["τ（拒答）", "校准置信度拒答阈值", "0.95（覆盖优先；可按风险调节）"],
+               ["LR / L2", "校准逻辑回归 / 正则化系数", "8 维特征，标准化，梯度下降 300 步，λ=1.0"]],
+              widths=[3.0, 8.0, 5.0], font_size=7.8)
+    para(doc,
+         "系统接口：后端 FastAPI 提供 /api/query（单方法推理，返回答案、置信度、证据路径、8 维特征、语义先验、GA 轨迹与 MCTS 统计）、"
+         "/api/compare（同一问题并行运行全部 11 种方法并返回答案/置信度/耗时/节点对比表）、/api/meta、/api/examples 与 /api/benchmark"
+         "（含主测试、无答案、校准、鲁棒性、显著性检验、独立重复采样与模板盲化结果）。"
+         "前端为原生 HTML/CSS/JavaScript：包含语义先验条形、GA 适应度曲线、MCTS 访问统计、按跳数分层 SVG 推理子图、对比检索近邻证据、"
+         "对比式检索修正、证据路径面板（只展示不重访主题实体的简单路径）与一键方法对比表；页面在无外网环境下亦可完整运行。")

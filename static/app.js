@@ -81,6 +81,10 @@
   function bindEvents() {
     $$("#hop-seg .seg").forEach((b) => b.addEventListener("click", () => setHop(b.dataset.hop)));
     $("#run-btn").addEventListener("click", runQuery);
+    ["#compare-btn", "#compare-btn-2"].forEach((sel) => {
+      const cbtn = $(sel);
+      if (cbtn) cbtn.addEventListener("click", runCompare);
+    });
     $("#question-input").addEventListener("keydown", (ev) => {
       if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") runQuery();
     });
@@ -420,6 +424,61 @@
         ([k, v]) => `<div class="pbar ${v < 0 ? "neg" : ""}" title="${esc(k)}"><span class="name">${esc(k)}</span><span class="track"><span class="fill" style="display:block;width:${(Math.abs(v) / mx * 100).toFixed(1)}%"></span></span><span class="val">${v > 0 ? "+" : ""}${fixed(v, 2)}</span></div>`
       )
       .join("") || `<div class="empty-hint">无显著对比证据</div>`;
+  }
+
+  // ------------------------------------------------------------------ compare all methods
+  async function runCompare() {
+    if (state.busy) return;
+    const q = $("#question-input").value.trim();
+    if (!q) { $("#question-input").focus(); return; }
+    state.busy = true;
+    const btn = $("#compare-btn");
+    const btn2 = $("#compare-btn-2");
+    if (btn) { btn.disabled = true; $(".run-label", btn).textContent = "对比中…"; }
+    if (btn2) { btn2.disabled = true; btn2.textContent = "对比中…"; }
+    try {
+      const resp = await fetch("/api/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q, hop: state.hop }),
+      });
+      const data = await resp.json();
+      const card = $("#compare-card");
+      if (!card) return;
+      if (!data.ok) {
+        $("#error-banner").textContent = data.error || "对比失败";
+        $("#error-banner").classList.remove("hidden");
+        $("#result").classList.remove("hidden");
+        return;
+      }
+      $("#error-banner").classList.add("hidden");
+      $("#result").classList.remove("hidden");
+      $("#compare-meta").textContent = `[${data.entity}] · ${data.hop} 跳 · 期望类型 ${data.qtype} · 实时运行 ${data.results.length} 种方法`;
+      const rows = data.results || [];
+      document.getElementById("compare-body").innerHTML = rows.map((r) => {
+        const top = (r.top || []).slice(0, 3);
+        const cands = top.map((t, i) => `<span class="cmp-cand" title="${esc(t)}">${esc(t.length > 24 ? t.slice(0, 23) + "…" : t)}</span>`).join("") || `<span class="cmp-cand">—</span>`;
+        const pct = Math.max(0, Math.min(1, Number(r.confidence) || 0)) * 100;
+        const status = r.abstain ? `<span class="cmp-abstain">拒答（c&lt;τ）</span>` : `<span class="cmp-ok">给出答案</span>`;
+        return `<tr class="${r.method === "star" ? "me" : ""}">
+          <td>${esc(r.label)}</td>
+          <td><div class="cmp-cands">${cands}</div></td>
+          <td><div class="cmp-conf"><span class="cmp-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span>${pct.toFixed(1)}%</span></div></td>
+          <td>${Number(r.time_ms || 0).toFixed(0)} ms</td>
+          <td>${r.nodes || 0}</td>
+          <td>${status}</td>
+        </tr>`;
+      }).join("");
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (e) {
+      $("#error-banner").textContent = "对比请求失败：" + e;
+      $("#error-banner").classList.remove("hidden");
+    } finally {
+      state.busy = false;
+      if (btn) { btn.disabled = false; $(".run-label", btn).textContent = "对比全部方法"; }
+      if (btn2) { btn2.disabled = false; btn2.textContent = "对比全部方法 ↓"; }
+    }
   }
 
   // ------------------------------------------------------------------ benchmark

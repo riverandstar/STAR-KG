@@ -1,0 +1,39 @@
+{
+ "memory_entries_blind": 181,
+ "n_dev_recal": 30,
+ "full_memory_calibrator": {
+  "ece": 0.0347,
+  "brier": 0.1035,
+  "aurc": 0.0704,
+  "sel_acc_80": 0.9194,
+  "tau": 0.95,
+  "coverage": 0.4444,
+  "sel_acc_at_tau": 0.95,
+  "abstain_unans": 0.875
+ },
+ "recal_30_shot_fixed_tau": {
+  "ece": 0.0567,
+  "brier": 0.0851,
+  "aurc": 0.0428,
+  "sel_acc_80": 0.9611,
+  "tau": 0.95,
+  "coverage": 0.4378,
+  "sel_acc_at_tau": 0.9645,
+  "abstain_unans": 0.875
+ },
+ "recal_30_shot_coverage_matched": {
+  "ece": 0.0567,
+  "brier": 0.0851,
+  "aurc": 0.0428,
+  "sel_acc_80": 0.9611,
+  "tau": 0.5505,
+  "coverage": 0.9489,
+  "sel_acc_at_tau": 0.8899,
+  "abstain_unans": 0.0417
+ },
+ "mean_conf": {
+  "full": 0.9056,
+  "recal": 0.87,
+  "unans": 0.7868
+ }
+}

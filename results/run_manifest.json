@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T13:06:13+08:00",
+ "generated_at": "2026-12-26T16:33:14+08:00",
  "python": "3.13.14",
  "platform": "Windows-11-10.0.26300-SP0",
  "packages": {
@@ -87,8 +87,10 @@
   "results/robustness.json": "11c4bcf60a427bbe1a507f9241c1935bb3747ad3771030cc5e63942cc77efe96",
   "results/significance.json": "4aa250f150e87e2d3541c0508356f8b7d238529b165bb868f2bd9f7c41efdc13",
   "results/blind_memory.json": "20a81d5a4dcf6017b4bbe5f4b644fad60989233239b1692c5c8ed4830cab6c56",
-  "docs/202425220106_黄检法_STAR-KG知识图谱多跳推理方法.pdf": "21aa958f56cf85f5c2ae81f75322057e4df2806b3ffb49dfc82f12316e78c231",
-  "docs/demo.mp4": "827b1ed8405cd6a44f33ef462aa3ab9221caa267a5da0365c9de7acb20dbcc61",
+  "results/blind_calibration.json": "9bc067f31a8f640b7e3d1a62bb7524fc5e2704906731ca1de57c3cbc012a0b52",
+  "docs/figures/fig_compare.png": "1d76e878a8d3b5d9dfd63b12408271e5ffe20c22f9017929c6e3364a92357fdb",
+  "docs/202425220106_黄检法_STAR-KG知识图谱多跳推理方法.pdf": "5186cd1b6339320c6b3f53804ee94b55ea77bc990a0cbebb81a8eb4e1ff2d072",
+  "docs/demo.mp4": "25f5e07b9847eb0693c73009b889ff3a43e6642ac884db1b8d86be49d79701af",
   "star_kg/pipeline.py": "372fc0c8232f387c700d18c481dcec40559cfec4e2b39c2ed720eaef5fa2d92a",
   "star_kg/retrieval.py": "b0cccd406dacf11d94d3275ca2366bed467c03df49212311eed54ec81156bf73",
   "scripts/fit_calibrators.py": "1ee3aafcc5707aeefb9cd83fdc897c0690a688f72e52868f8533720b999bd2e2"

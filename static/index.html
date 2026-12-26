@@ -89,6 +89,9 @@
             <button class="seg" data-hop="3">3 跳</button>
           </div>
           <select id="method-select" class="select" aria-label="推理方法"></select>
+          <button id="compare-btn" class="compare-btn" title="同一问题并行运行全部 11 种方法">
+            <span class="run-label">对比全部方法</span>
+          </button>
           <button id="run-btn" class="run-btn">
             <span class="run-label">开始推理</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -125,6 +128,7 @@
             <span class="tag tag-soft" id="tag-time">—</span>
           </div>
         </div>
+        <button id="compare-btn-2" class="head-compare-btn" title="同一问题并行运行全部 11 种方法">对比全部方法 ↓</button>
       </div>
 
       <div class="grid-top">
@@ -211,6 +215,18 @@
           <div class="sub-title">检索 · 对比支持度</div>
           <div id="contrast-bars" class="prior-bars"></div>
         </div>
+      </div>
+
+      <!-- ============ COMPARE ALL METHODS ============ -->
+      <div class="card glass compare-card hidden" id="compare-card">
+        <div class="card-title"><span class="dot violet"></span>全部方法对比 <span class="sub" id="compare-meta"></span></div>
+        <div class="bench-table-wrap">
+          <table class="bench-table compare-table">
+            <thead><tr><th>方法</th><th>Top-1 候选</th><th>校准置信度</th><th>耗时</th><th>节点</th><th>状态</th></tr></thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+        </div>
+        <div class="bench-note">同一问题、同一知识图谱、同一跳数下并行运行的实时结果；高亮行为完整 STAR-KG。</div>
       </div>
     </section>
 

@@ -156,7 +156,7 @@ def record():
 
         def mark(name, title, desc, narr):
             phases.append({"name": name, "t": now(), "title": title, "desc": desc, "narr": narr})
-            page.evaluate("([s,n,t,d]) => window.__cap(s,n,t,d)", [str(len(phases) - 1), "7", title, desc])
+            page.evaluate("([s,n,t,d]) => window.__cap(s,n,t,d)", [str(len(phases) - 1), "8", title, desc])
 
         # ---------- 0. 片头（页面自带 splash，约 2.5s 淡出） ----------
         phases.append({"name": "intro", "t": 0.0, "title": "", "desc": "", "narr": "STAR-KG，运行演示。"})
@@ -192,19 +192,26 @@ def record():
         conf_txt = page.locator("#conf-num").inner_text().strip()  # 动态读取页面显示的校准置信度，保证字幕/旁白与画面一致
         top_txt = page.locator("#top-answer").inner_text().strip()
         mark("result", "答案 · 证据 · 推理轨迹", f"Top-1 答案 {top_txt}，校准置信度 {conf_txt}，可溯源证据路径；右侧为语义先验、GA 适应度与 MCTS 统计",
-             f"推理完成：首选答案 {top_txt}，置信度 {conf_txt}，并给出可溯源的证据路径。右侧是语义先验、遗传算法与树搜索统计。")
-        scroll_to(tops["result"] + 6, 700)
-        page.wait_for_timeout(5000)
-        scroll_to(tops["result"] + 112, 850)
-        page.wait_for_timeout(2200)
+             f"推理完成：首选答案 {top_txt}，置信度 {conf_txt}，证据路径可溯源。")
+        scroll_to(tops["result"] + 6, 650)
+        page.wait_for_timeout(2100)
 
-        # ---------- 4. 推理子图 + 检索证据 ----------
+        # ---------- 4. 一键方法对比（实时运行 11 种方法） ----------
+        cb = page.locator("#compare-btn-2").bounding_box()
+        click_at(cb["x"] + cb["width"] / 2, cb["y"] + cb["height"] / 2, 80)
+        page.wait_for_selector("#compare-card:not(.hidden)", timeout=20000)
+        page.wait_for_timeout(900)
+        mark("compare", "一键方法对比（实时 11 种）", "同一问题并行运行 11 种方法：答案 / 校准置信度 / 耗时 / 节点，高亮 STAR-KG",
+             "一键对比十一种方法的答案、置信度与耗时。")
+        page.wait_for_timeout(4600)
+
+        # ---------- 5. 推理子图 + 检索证据 ----------
         mark("graph", "推理子图与对比检索", "按跳数分层的实体关系子图；近邻历史模板与对比支持度修正先验",
              "下方是按跳数分层的推理子图，以及对比检索的历史模板与对比支持度证据。")
         scroll_to(tops["graph"] - 80, 1200)
-        page.wait_for_timeout(4700)
+        page.wait_for_timeout(3800)
         scroll_to(tops["graph"] + 86, 900)
-        page.wait_for_timeout(1500)
+        page.wait_for_timeout(1200)
 
         # ---------- 5. 基准实验结果 ----------
         mark("bench", "基准实验结果", "MetaQA 450 道可答题 × 11 种方法：STAR-KG 平均 Hits@1 0.991 / F1 0.982，3 跳 150 题全部答对",
