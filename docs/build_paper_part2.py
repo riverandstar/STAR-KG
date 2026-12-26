@@ -469,7 +469,7 @@ def continue_build(doc, g):
          "说明在 3 跳高扇出场景下，检索序列锚定、自环答案过滤与混合搜索的协同能把搜索预算集中到少数高概率关系链上，并保证证据链语义干净。"
          "图 6 界面左侧为答案与校准置信度环、8 维特征条，中部为可溯源证据路径，右侧为语义先验 Top-6、GA 适应度曲线与 MCTS 访问统计，"
          "下方为按跳数分层的推理子图与对比式检索证据（近邻模板、对比支持度）。")
-    add_figure(doc, "fig_ui.png", "图 6  STAR-KG Web 系统推理界面（3 跳查询示例）", width=15.8)
+    add_figure(doc, "fig_ui.png", "图 6  STAR-KG Web 系统推理界面（3 跳查询示例）", width=15.0)
     para(doc,
          "系统实现方面，后端采用 FastAPI 提供 /api/query、/api/compare、/api/meta、/api/examples 与 /api/benchmark 接口；"
          "其中 /api/compare 对同一问题并行运行全部 11 种方法并返回 Top 候选、校准置信度、耗时与节点数。"

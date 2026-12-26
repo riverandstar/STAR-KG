@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T18:07:21+08:00",
+ "generated_at": "2026-12-26T18:23:18+08:00",
  "python": "3.13.14",
  "platform": "Windows-11-10.0.26300-SP0",
  "packages": {
@@ -89,7 +89,7 @@
   "results/blind_memory.json": "20a81d5a4dcf6017b4bbe5f4b644fad60989233239b1692c5c8ed4830cab6c56",
   "results/blind_calibration.json": "9bc067f31a8f640b7e3d1a62bb7524fc5e2704906731ca1de57c3cbc012a0b52",
   "docs/figures/fig_compare.png": "1d76e878a8d3b5d9dfd63b12408271e5ffe20c22f9017929c6e3364a92357fdb",
-  "docs/202425220106_黄检法_STAR-KG知识图谱多跳推理方法.pdf": "5186cd1b6339320c6b3f53804ee94b55ea77bc990a0cbebb81a8eb4e1ff2d072",
+  "docs/202425220106_黄检法_STAR-KG知识图谱多跳推理方法.pdf": "676bb3a32418c7c76d0b0b93ff72216a00c98389779609faeab10f64fdaac44a",
   "docs/demo.mp4": "3c6e11d0d89c21dfc55df100af8fbcf32a75e25a6e9d2620f8b2b720a4a0e4a0",
   "star_kg/pipeline.py": "372fc0c8232f387c700d18c481dcec40559cfec4e2b39c2ed720eaef5fa2d92a",
   "star_kg/retrieval.py": "b0cccd406dacf11d94d3275ca2366bed467c03df49212311eed54ec81156bf73",
