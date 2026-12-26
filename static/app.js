@@ -572,16 +572,22 @@
       [0, 0.5, 1].forEach((t) => {
         svg += `<text x="${pad - 6}" y="${y(t) + 3}" text-anchor="end" font-size="10" fill="#64748b">${t.toFixed(1)}</text>`;
       });
+      // 结果 JSON 的键为 "0.0"/"0.2"/…（toFixed(1)），必须与 levels 的数值逐一对应，不能直接用 String(0)="0" 取值
+      const valOf = (se, lv) => {
+        const raw = se.values[Number(lv).toFixed(1)] ?? se.values[String(lv)] ?? se.values[lv];
+        return raw == null ? 0 : Number(raw);
+      };
+      const colorOf = (se, si) => (se.method === "star" ? "#34d399" : colors[si % colors.length]);
       rob.series.forEach((se, si) => {
-        const pts = levels.map((lv, i) => `${x(i).toFixed(1)},${y(Number(se.values[String(lv)] ?? se.values[lv] ?? 0)).toFixed(1)}`).join(" ");
-        svg += `<polyline points="${pts}" fill="none" stroke="${colors[si % colors.length]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+        const pts = levels.map((lv, i) => `${x(i).toFixed(1)},${y(valOf(se, lv)).toFixed(1)}`).join(" ");
+        const col = colorOf(se, si), sw = se.method === "star" ? 3.4 : 2.2;
+        svg += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
         levels.forEach((lv, i) => {
-          const v = Number(se.values[String(lv)] ?? se.values[lv] ?? 0);
-          svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${colors[si % colors.length]}"/>`;
+          svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(valOf(se, lv)).toFixed(1)}" r="${se.method === "star" ? 3.6 : 3}" fill="${col}"/>`;
         });
       });
       rc.innerHTML = `<div class="robust-line"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${svg}</svg></div>` +
-        rob.series.map((se, si) => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:.72rem;color:#94a3b8"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${colors[si % colors.length]}"></i>${esc(se.name)}</span>`).join("");
+        rob.series.map((se, si) => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:.72rem;color:${se.method === "star" ? "#a7f3d0" : "#94a3b8"}"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${colorOf(se, si)}"></i>${esc(se.name)}</span>`).join("");
     } else {
       rc.innerHTML = `<div class="empty-hint">鲁棒性实验结果尚未生成</div>`;
     }

@@ -113,6 +113,10 @@ def record():
         shutil.rmtree(TMP, ignore_errors=True)
     os.makedirs(os.path.join(TMP, "rec"), exist_ok=True)
     phases = []
+    laps = []
+
+    def lap(name):
+        laps.append((name, round(now(), 2)))
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge", headless=True, args=["--hide-scrollbars", "--disable-gpu", "--force-device-scale-factor=1"])
@@ -131,16 +135,27 @@ def record():
         def now():
             return round(time.time() - t0, 2)
 
+        lap("ready")
+
         def move_to(x, y, dur=0.65):
-            steps = max(8, int(dur * 30))
-            sx, sy = page.evaluate("() => window.__mouse || [920, 430]")
-            for i in range(steps + 1):
-                p = i / steps
-                e = p * p * (3 - 2 * p)
-                nx, ny = sx + (x - sx) * e, sy + (y - sy) * e
-                page.mouse.move(nx, ny)
-                page.evaluate("([x,y]) => { window.__mouse = [x,y]; }", [nx, ny])
-                page.wait_for_timeout(int(dur * 1000 / steps))
+            # 光标用页面内 rAF 动画平滑移动（不走逐帧 CDP），落点再用真实指针同步一次，供 hover/click 使用
+            page.evaluate(
+                """([x, y, d]) => new Promise((res) => {
+                  const cur = document.getElementById('__cur');
+                  const sx = window.__mouse ? window.__mouse[0] : 920;
+                  const sy = window.__mouse ? window.__mouse[1] : 430;
+                  const st = performance.now();
+                  const f = (n) => {
+                    const p = Math.min(1, (n - st) / (d * 1000));
+                    const e = p * p * (3 - 2 * p);
+                    cur.style.transform = `translate(${sx + (x - sx) * e - 4}px, ${sy + (y - sy) * e - 2}px)`;
+                    if (p < 1) requestAnimationFrame(f); else { window.__mouse = [x, y]; res(); }
+                  };
+                  requestAnimationFrame(f);
+                })""",
+                [x, y, dur],
+            )
+            page.mouse.move(x, y)
 
         def click_at(x, y, dwell=140):
             move_to(x, y, 0.55)
@@ -151,87 +166,126 @@ def record():
             page.wait_for_timeout(dwell)
 
         def scroll_to(y, dur=1100):
-            page.evaluate("([y,d]) => window.__smooth(y, d)", [float(y), float(dur)])
+            # 注意：不 await 页面内的平滑滚动 Promise，否则 evaluate 会阻塞 dur 秒再叠加下方等待
+            page.evaluate("([y,d]) => { window.__smooth(y, d); }", [float(y), float(dur)])
             page.wait_for_timeout(dur + 130)
 
         def mark(name, title, desc, narr):
             phases.append({"name": name, "t": now(), "title": title, "desc": desc, "narr": narr})
             page.evaluate("([s,n,t,d]) => window.__cap(s,n,t,d)", [str(len(phases) - 1), "8", title, desc])
 
+        def top(sel):
+            """实时读取元素在文档中的绝对纵坐标（对比卡片展开后各区块位置上移，必须现取现用）。"""
+            return page.evaluate(
+                "(s) => { const el = document.querySelector(s); return el ? el.getBoundingClientRect().top + window.scrollY : 0; }",
+                sel,
+            )
+
         # ---------- 0. 片头（页面自带 splash，约 2.5s 淡出） ----------
-        phases.append({"name": "intro", "t": 0.0, "title": "", "desc": "", "narr": "STAR-KG，运行演示。"})
+        phases.append({"name": "intro", "t": 0.0, "title": "", "desc": "", "narr": "STAR-KG，知识图谱多跳推理系统。"})
 
         # ---------- 1. 输入问题（等待片头完全淡出后再开始，避免字幕压在片头上） ----------
-        page.wait_for_timeout(2900)
+        page.wait_for_timeout(3250)
         page.evaluate("() => window.__cursor(true)")
         page.wait_for_timeout(300)
         mark("type", "输入问题", "输入一个 3 跳自然语言问题，系统自动识别主题实体并设置跳数",
-             "第一步，输入一个三跳问题，系统自动识别实体并设置跳数。")
+             "输入一个三跳问题，系统自动识别实体与跳数。")
         ta = page.locator("#question-input").bounding_box()
         click_at(ta["x"] + ta["width"] * 0.35, ta["y"] + ta["height"] * 0.45, 160)
-        page.keyboard.type(QUESTION, delay=24)
-        page.wait_for_timeout(260)
+        lap("type:input_click")
+        page.keyboard.type(QUESTION, delay=20)
+        lap("type:typed")
+        page.wait_for_timeout(420)
         box = page.locator('#hop-seg .seg[data-hop="3"]').bounding_box()
         click_at(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, 220)
+        lap("type:hop_click")
 
         # ---------- 2. 开始推理 ----------
         rb = page.locator("#run-btn").bounding_box()
         mark("run", "开始推理", "实体链接 → 语义先验 → 遗传进化 → MCTS/A* 混合搜索 → 特征校准",
-             "点击开始推理。")
+             "点击开始推理，搜索随即展开。")
         click_at(rb["x"] + rb["width"] / 2, rb["y"] + rb["height"] / 2, 80)
+        lap("run:clicked")
         page.wait_for_selector("#result:not(.hidden)", timeout=30000)
-        page.wait_for_timeout(1300)  # 等待自动滚动到结果 + 置信度环动画
+        lap("run:result_shown")
+        page.wait_for_timeout(1800)  # 等待自动滚动到结果 + 置信度环动画
+        lap("run:settled")
 
         # ---------- 3. 结果：答案/证据/轨迹 ----------
-        tops = page.evaluate("""() => {
-          const q=s=>document.querySelector(s); const top=el=>el?el.getBoundingClientRect().top+window.scrollY:0;
-          return {result:top(q('#result')), graph:top(q('.graph-card')), bench:top(q('#benchmark')), calib:top(q('.bench-grid.two')), about:top(q('#about'))};
-        }""")
         page.evaluate("() => window.__capOff()")
         page.wait_for_timeout(240)
         conf_txt = page.locator("#conf-num").inner_text().strip()  # 动态读取页面显示的校准置信度，保证字幕/旁白与画面一致
         top_txt = page.locator("#top-answer").inner_text().strip()
         mark("result", "答案 · 证据 · 推理轨迹", f"Top-1 答案 {top_txt}，校准置信度 {conf_txt}，可溯源证据路径；右侧为语义先验、GA 适应度与 MCTS 统计",
-             f"推理完成：首选答案 {top_txt}，置信度 {conf_txt}，证据路径可溯源。")
-        scroll_to(tops["result"] + 6, 650)
-        page.wait_for_timeout(2100)
+             f"推理完成：首选答案 {top_txt}，校准置信度 {conf_txt}，证据路径逐跳可溯源。")
+        scroll_to(max(0.0, top("#result") - 76), 600)
+        lap("result:scrolled")
+        page.wait_for_timeout(3000)
+        lap("result:held")
 
         # ---------- 4. 一键方法对比（实时运行 11 种方法） ----------
         cb = page.locator("#compare-btn-2").bounding_box()
         click_at(cb["x"] + cb["width"] / 2, cb["y"] + cb["height"] / 2, 80)
+        lap("compare:clicked")
         page.wait_for_selector("#compare-card:not(.hidden)", timeout=20000)
-        page.wait_for_timeout(900)
+        lap("compare:visible")
+        page.wait_for_timeout(650)
+        # 对比卡片渲染后页面高度增加约 586px：现取坐标，把卡片固定在字幕条上方（标题/表头/11 行全部可见）
+        scroll_to(max(0.0, top("#compare-card") - 58), 420)
+        page.wait_for_timeout(420)
         mark("compare", "一键方法对比（实时 11 种）", "同一问题并行运行 11 种方法：答案 / 校准置信度 / 耗时 / 节点，高亮 STAR-KG",
              "一键对比十一种方法的答案、置信度与耗时。")
-        page.wait_for_timeout(4600)
+        lap("compare:marked")
+        row = page.locator("#compare-body tr.me").bounding_box()
+        if row:
+            move_to(row["x"] + row["width"] * 0.42, row["y"] + row["height"] * 0.55, 0.75)
+        lap("compare:moved")
+        page.wait_for_timeout(3900)
 
         # ---------- 5. 推理子图 + 检索证据 ----------
         mark("graph", "推理子图与对比检索", "按跳数分层的实体关系子图；近邻历史模板与对比支持度修正先验",
-             "下方是按跳数分层的推理子图，以及对比检索的历史模板与对比支持度证据。")
-        scroll_to(tops["graph"] - 80, 1200)
-        page.wait_for_timeout(3800)
-        scroll_to(tops["graph"] + 86, 900)
-        page.wait_for_timeout(1200)
+             "下方是按跳数分层的推理子图，以及对比检索命中的历史模板与对比支持度证据；金色路径即首选证据链。")
+        scroll_to(max(0.0, top(".graph-card") - 74), 1000)
+        lap("graph:scrolled")
+        page.wait_for_timeout(3000)
+        lap("graph:wait1")
+        # 光标从子图滑向右侧检索证据，保持画面有轻微运动
+        gc = page.locator(".graph-card").bounding_box()
+        if gc:
+            move_to(gc["x"] + gc["width"] * 0.34, gc["y"] + gc["height"] * 0.42, 0.9)
+            lap("graph:move1")
+            page.wait_for_timeout(500)
+            move_to(gc["x"] + gc["width"] * 0.80, gc["y"] + gc["height"] * 0.50, 0.9)
+            lap("graph:move2")
+        page.wait_for_timeout(3600)
+        lap("graph:held")
 
-        # ---------- 5. 基准实验结果 ----------
+        # ---------- 6. 基准实验结果 ----------
         mark("bench", "基准实验结果", "MetaQA 450 道可答题 × 11 种方法：STAR-KG 平均 Hits@1 0.991 / F1 0.982，3 跳 150 题全部答对",
-             "在 MetaQA 上，STAR-KG 平均 Hits@1 为 0.991，F1 为 0.982，三跳全部答对。")
-        scroll_to(tops["bench"] - 72, 1100)
-        page.wait_for_timeout(5100)
+             "在 MetaQA 测试集上，Hits@1 为 0.991，三跳全部答对。")
+        scroll_to(max(0.0, top("#benchmark") - 78), 1000)
+        lap("bench:scrolled")
+        page.wait_for_timeout(6000)
+        lap("bench:held")
 
-        # ---------- 6. 校准 / 拒答 / 鲁棒性 ----------
+        # ---------- 7. 校准 / 拒答 / 鲁棒性 ----------
         mark("calib", "校准 · 拒答 · 鲁棒性", "选择性准确率 99.4%，无答案题拒答率 83.3%；先验噪声下仍为全部方法最佳",
-             "校准使选择性准确率达百分之九十九点四，无答案拒答率百分之八十三点三。")
-        scroll_to(tops["calib"] - 74, 950)
-        page.wait_for_timeout(5100)
+             "校准后选择性准确率 99.4%，无答案拒答率 83.3%。")
+        scroll_to(max(0.0, top(".bench-grid.two") - 86), 900)
+        lap("calib:scrolled")
+        page.wait_for_timeout(6000)
+        lap("calib:held")
 
-        # ---------- 7. 开源收尾 ----------
+        # ---------- 8. 开源收尾 ----------
         mark("outro", "开源与一键复现", "代码 / 数据 / 论文 / 一键脚本：github.com/riverandstar/STAR-KG",
-             "代码、论文与数据已在 GitHub 开源。")
-        scroll_to(tops["about"] - 70, 900)
+             "代码、论文与一键脚本已在 GitHub 开源。")
+        scroll_to(max(0.0, top("#about") - 80), 900)
+        lap("outro:scrolled")
         page.wait_for_timeout(850)
         page.evaluate("() => { window.__capOff(); window.__outro(); }")
-        page.wait_for_timeout(3200)
+        lap("outro:overlay")
+        page.wait_for_timeout(4200)
+        lap("outro:held")
         t_end = now()
         ctx.close()
         browser.close()
@@ -242,6 +296,7 @@ def record():
         raise RuntimeError("no recorded webm found")
     webm = max(webms, key=os.path.getmtime)
     print(json.dumps({"t_end": t_end, "phases": [(p["name"], p["t"]) for p in phases]}, ensure_ascii=False))
+    print("LAPS " + " | ".join(f"{n}@{t}" for n, t in laps))
     return {"phases": phases, "t_end": t_end, "webm": webm}
 
 
@@ -328,12 +383,14 @@ def build_audio(meta, total_dur, trim=0.0):
 
 def mux(webm, wav, total_dur, out, trim=0.0):
     ff = ffmpeg()
+    # 音频统一到约 -16 LUFS（手机/投影播放时人声清晰不偏小），真峰值 -1.5dB 限幅
     run([
         ff, "-y", "-ss", f"{trim:.3f}", "-i", webm, "-i", wav,
-        "-filter_complex", "[0:v]fps=25,scale=1280:720[v];[1:a]aresample=44100[a]",
+        "-filter_complex", "[0:v]fps=25,scale=1280:720[v];[1:a]aresample=44100,loudnorm=I=-16:TP=-1.5:LRA=9,aresample=44100[a]",
         "-map", "[v]", "-map", "[a]",
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "128k", "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out,
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "1",
+        "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out,
     ])
 
 
@@ -349,7 +406,7 @@ def probe_duration(path):
 def main():
     meta = record()
     rec_dur = probe_duration(meta["webm"])
-    trim = 0.36  # 去掉导航初期尚未渲染的空白帧
+    trim = 1.00  # 去掉浏览器导航与片头淡入阶段（约 0.55s 淡入 + 内部动画），首帧即为完整不透明的品牌片头
     total = min(59.0, max(rec_dur - trim, meta["t_end"] - trim))
     print(f"recorded duration {rec_dur:.2f}s, timeline end {meta['t_end']:.2f}s, trim {trim:.2f}s, using {total:.2f}s")
     wav = build_audio(meta, total, trim=trim)

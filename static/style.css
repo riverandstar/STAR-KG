@@ -230,8 +230,9 @@ code { font-family: Consolas, "Cascadia Code", monospace; font-size: 0.88em; bac
 .calib-item .d { font-size: .68rem; color: var(--muted); }
 .robust-chart { min-height: 170px; }
 .robust-row { display: grid; grid-template-columns: 108px 1fr; gap: 10px; align-items: center; margin-bottom: 9px; font-size: .74rem; color: var(--muted); }
-.robust-line { position: relative; height: 34px; }
-.robust-line svg { width: 100%; height: 34px; display: block; overflow: visible; }
+/* SVG 视图框为 420x130，需给足绘制高度（原 34px 会把曲线与坐标轴压成一条细带） */
+.robust-line { position: relative; height: 208px; margin: 4px 0 12px; }
+.robust-line svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
 /* ---------------- about ---------------- */
 .about { padding: 56px 0 50px; }
@@ -287,6 +288,9 @@ code { font-family: Consolas, "Cascadia Code", monospace; font-size: 0.88em; bac
 .bstat .v { font-size: .86rem; font-weight: 600; color: #e0f2fe; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
 .bstat .d { font-size: .66rem; color: var(--muted); line-height: 1.45; }
 @media (max-width: 760px) { .bench-stats { grid-template-columns: 1fr; } }
+
+/* 固定顶栏高 69px：锚点滚动（scrollIntoView）与标题保持安全间距，避免标题/表头被顶栏遮挡 */
+#result, .compare-card, #benchmark, #about, .graph-card { scroll-margin-top: 86px; }
 
 /* 对比全部方法 */
 .control-row { grid-template-columns: auto 1fr auto auto; }

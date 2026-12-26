@@ -145,7 +145,7 @@ python scripts/build_llm_priors.py \
 
 * 前端：`static/index.html`，支持方法切换、跳数自动推断、答案置信度环、证据路径、推理子图、GA 适应度曲线、MCTS 访问统计与对比检索证据展示；新增 **“一键方法对比”**（`docs/figures/fig_compare.png`）——同一问题实时并行运行全部 11 种方法，对比 Top 候选、校准置信度、耗时与节点数。
 * 后端：`star_kg/server.py`（FastAPI），提供 `/api/query`、`/api/compare`、`/api/meta`、`/api/examples`、`/api/benchmark`。
-* 演示视频：见仓库 `docs/demo.mp4`（55 秒，1280×720，H.264 + AAC）。由 Playwright 驱动真实浏览器操作录制：片头 → 输入 3 跳问题 → 点击推理 → 查看答案/证据/推理轨迹 → 推理子图与检索证据 → 基准结果 → 校准与鲁棒性 → 开源收尾，带可见光标、底部字幕与中文旁白。
+* 演示视频：见仓库 `docs/demo.mp4`（56 秒，1280×720，H.264 + AAC 44.1kHz，响度约 −17.8 LUFS）。由 Playwright 驱动真实浏览器操作录制：片头 → 输入 3 跳问题 → 点击推理 → 查看答案/证据/推理轨迹 → **一键对比 11 种方法** → 推理子图与检索证据 → 基准实验结果 → 校准·拒答·鲁棒性 → 开源收尾，带可见光标、底部字幕与中文旁白。
 
 ### 重新录制演示视频（可选）
 
